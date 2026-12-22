@@ -1,0 +1,36 @@
+Tue Dec 22 14:02:40 FLEST 2026
+$ docker volume create postgres-data
+postgres-data
+$ docker run -d --name postgres-volume-db -e POSTGRES_PASSWORD=postgres -v postgres-data:/var/lib/postgresql/data postgres:16
+012b03f4684d6b1d1bedf10bd9ad284b39a0c0f7551e138179a883584c462fa0
+$ docker exec postgres-volume-db pg_isready -U postgres
+/var/run/postgresql:5432 - accepting connections
+$ docker exec -i postgres-volume-db psql -U postgres -d postgres < 01-postgres-volume/init.sql
+CREATE TABLE
+INSERT 0 2
+$ docker exec postgres-volume-db psql -U postgres -d postgres -c "SELECT * FROM notes ORDER BY id;"
+ id |     text      
+----+---------------
+  1 | first record
+  2 | second record
+(2 rows)
+
+$ docker rm -f postgres-volume-db
+postgres-volume-db
+$ docker volume ls --filter name=postgres-data --format '{{.Name}}'
+postgres-data
+$ docker run -d --name postgres-volume-db -e POSTGRES_PASSWORD=postgres -v postgres-data:/var/lib/postgresql/data postgres:16
+12127f8e754ceca9f16c1c614da373ab8e6d0725829dbd79a8c2f2a89d6f272a
+$ docker exec postgres-volume-db pg_isready -U postgres
+/var/run/postgresql:5432 - accepting connections
+$ docker exec postgres-volume-db psql -U postgres -d postgres -c "SELECT * FROM notes ORDER BY id;"
+ id |     text      
+----+---------------
+  1 | first record
+  2 | second record
+(2 rows)
+
+$ docker rm -f postgres-volume-db
+postgres-volume-db
+$ docker volume rm postgres-data
+postgres-data

@@ -1,0 +1,70 @@
+Tue Dec 22 14:03:03 FLEST 2026
+$ docker build -f 02-dotnet-hot-reload/Dockerfile.dev -t dotnet-hot-reload-dev 02-dotnet-hot-reload
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.dev
+#1 transferring dockerfile: 245B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#4 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#4 DONE 0.0s
+
+#5 [2/2] WORKDIR /src
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:68a9ad08ba48a0e56250ea6629ed57739b598ddbf24d3aef3f404f691542e19b done
+#6 exporting config sha256:59bf9d18b2c58f747b7671fb9f845546052978a7daf354d87e8d2a1385ba1e32 done
+#6 exporting attestation manifest sha256:15652fe9d75c8dc7d395dc77201dfffdebb132ba4fbaf9b4ee57c1ace35cd3ce
+#6 exporting attestation manifest sha256:15652fe9d75c8dc7d395dc77201dfffdebb132ba4fbaf9b4ee57c1ace35cd3ce 0.0s done
+#6 exporting manifest list sha256:92a52c5612c348c27ac58457b09d77a6dc09f26c309f6b0a5f9d5c09f8bc5c90 0.0s done
+#6 naming to docker.io/library/dotnet-hot-reload-dev:latest done
+#6 unpacking to docker.io/library/dotnet-hot-reload-dev:latest 0.0s done
+#6 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/dd5m5d3rwpbvbkdprqialigju
+$ MSYS_NO_PATHCONV=1 docker run -d --name dotnet-hot-reload -p 5001:5001 -v "$(pwd -W)/02-dotnet-hot-reload:/src" -w /src dotnet-hot-reload-dev
+e0269b73ea8d9c0cd65d9891542a428f5c52adc18fd2b30fd4da97242225a4ed
+$ curl http://localhost:5001/values
+v2
+$ sed -i 's/return "v2";/return "v3";/' 02-dotnet-hot-reload/Controllers/ValuesController.cs
+$ curl http://localhost:5001/values
+v3
+$ docker logs --tail 20 dotnet-hot-reload
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action HotReloadApp.Controllers.ValuesController.Get (HotReloadApp) in 0.4949ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HotReloadApp.Controllers.ValuesController.Get (HotReloadApp)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:5001/values - 200 - text/plain;+charset=utf-8 2.9489ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:5001/values - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HotReloadApp.Controllers.ValuesController.Get (HotReloadApp)'
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[102]
+      Route matched with {action = "Get", controller = "Values"}. Executing controller action with signature System.String Get() on controller HotReloadApp.Controllers.ValuesController (HotReloadApp).
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor[1]
+      Executing ObjectResult, writing value of type 'System.String'.
+info: Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker[105]
+      Executed action HotReloadApp.Controllers.ValuesController.Get (HotReloadApp) in 0.2701ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HotReloadApp.Controllers.ValuesController.Get (HotReloadApp)'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:5001/values - 200 - text/plain;+charset=utf-8 0.7808ms
+$ sed -i 's/return "v3";/return "v2";/' 02-dotnet-hot-reload/Controllers/ValuesController.cs
+$ curl http://localhost:5001/values
+v2
+$ docker rm -f dotnet-hot-reload
+dotnet-hot-reload
+$ docker rmi dotnet-hot-reload-dev
+Untagged: dotnet-hot-reload-dev:latest
+Deleted: sha256:92a52c5612c348c27ac58457b09d77a6dc09f26c309f6b0a5f9d5c09f8bc5c90

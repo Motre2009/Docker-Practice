@@ -1,0 +1,36 @@
+Tue Dec 22 12:53:26 FLEST 2026
+$ docker run -d --name web -p 8090:80 nginx:alpine
+058494ba201a3f57aa1c4d750116a44f2314075b32c63029d96b03524f5affae
+$ curl -fsS http://localhost:8090
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, nginx is successfully installed and working.
+Further configuration is required for the web server, reverse proxy, 
+API gateway, load balancer, content cache, or other features.</p>
+
+<p>For online documentation and support please refer to
+<a href="https://nginx.org/">nginx.org</a>.<br/>
+To engage with the community please visit
+<a href="https://community.nginx.org/">community.nginx.org</a>.<br/>
+For enterprise grade support, professional services, additional 
+security features and capabilities please refer to
+<a href="https://f5.com/nginx">f5.com/nginx</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+$ docker port web
+80/tcp -> 0.0.0.0:8090
+80/tcp -> [::]:8090
+$ docker rm -f web
+web

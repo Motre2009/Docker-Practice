@@ -1,0 +1,147 @@
+Tue Dec 22 14:05:53 FLEST 2026
+$ MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W)/07-localhost-troubleshooting:/src" -w /src/MyApp mcr.microsoft.com/dotnet/sdk:8.0 dotnet publish -c Release -o /src/app
+  Determining projects to restore...
+  Restored /src/MyApp/MyApp.csproj (in 141 ms).
+  MyApp -> /src/MyApp/bin/Release/net8.0/MyApp.dll
+  MyApp -> /src/app/
+$ docker build -f 07-localhost-troubleshooting/Dockerfile.broken -t localhost-troubleshooting:broken 07-localhost-troubleshooting
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.broken
+#1 transferring dockerfile: 191B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#4 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 101.20kB 0.0s done
+#5 DONE 0.0s
+
+#6 [2/3] COPY app /app
+#6 CACHED
+
+#7 [3/3] WORKDIR /app
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:3861d749c01d25d8f27b01eabe0484da571d81927b916dbb2e6c599d04ac845d done
+#8 exporting config sha256:19241e3b8d39a5b6fe9d84cc5ff6942f43bd19928744a377b58d69017d7ad5df 0.0s done
+#8 exporting attestation manifest sha256:dfc63450fdf0669b51822b94a9eb30a39740970a3533e9d094c3ee19cddb18d0 0.1s done
+#8 exporting manifest list sha256:b869b79358dd5487550ebabfe08bc687f54642a0d395c96d5bdd5bda4a77588e
+#8 exporting manifest list sha256:b869b79358dd5487550ebabfe08bc687f54642a0d395c96d5bdd5bda4a77588e 0.0s done
+#8 naming to docker.io/library/localhost-troubleshooting:broken done
+#8 unpacking to docker.io/library/localhost-troubleshooting:broken 0.1s done
+#8 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/jhuk48d8gcey64ocdc04dfgzh
+$ docker build -f 07-localhost-troubleshooting/Dockerfile.fixed -t localhost-troubleshooting:fixed 07-localhost-troubleshooting
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.fixed
+#1 transferring dockerfile: 188B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#4 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 243B done
+#5 DONE 0.0s
+
+#6 [2/3] COPY app /app
+#6 CACHED
+
+#7 [3/3] WORKDIR /app
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers done
+#8 exporting manifest sha256:389e4bb822990667e4c2bf7b3c623cca37c8993cd03a9e3cc15e3cbc109fdc06 done
+#8 exporting config sha256:d0e1683107adfa9bd38506d47bb451a2b85f683466fe0fcef5a3313af1bc5853
+#8 exporting config sha256:d0e1683107adfa9bd38506d47bb451a2b85f683466fe0fcef5a3313af1bc5853 done
+#8 exporting attestation manifest sha256:9d1600361af045395dd036de53b1d3b0d67c32e6b7cb1f1aa81b012e6adb7360 0.0s done
+#8 exporting manifest list sha256:bf157a4f589f938053f7d26236e07195726348150c898bc36d6f98adcff16f41 0.0s done
+#8 naming to docker.io/library/localhost-troubleshooting:fixed done
+#8 unpacking to docker.io/library/localhost-troubleshooting:fixed done
+#8 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/p8lmvwtr3l3ptfe963y1zgbzs
+$ docker run -d --name localhost-troubleshooting-broken -p 5000:5000 localhost-troubleshooting:broken
+e00308588b7fbefea95a8b90feea0cb48d6ed92f08019a918167a57bb442476c
+$ docker logs localhost-troubleshooting-broken
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://127.0.0.1:5000'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+$ curl -sS -v --max-time 5 http://localhost:5000/
+* Uses proxy env variable no_proxy == '127.0.0.1,localhost,::1'
+* Host localhost:5000 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:5000...
+* Connected to localhost (::1) port 5000
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: localhost:5000
+> User-Agent: curl/8.12.1
+> Accept: */*
+> 
+* Request completely sent off
+* Empty reply from server
+* shutting down connection #0
+curl: (52) Empty reply from server
+curl exit code: 52
+$ docker rm -f localhost-troubleshooting-broken
+localhost-troubleshooting-broken
+$ docker run -d --name localhost-troubleshooting-api -p 5000:5000 localhost-troubleshooting:fixed
+4bb18b467be076710360ceb5c1c576fa07052eeb6351198ca81df4e71e94fbe8
+$ docker logs localhost-troubleshooting-api
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:5000'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://0.0.0.0:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+$ curl -sS -i http://localhost:5000/
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 22 Dec 2026 12:06:49 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"message":"Hello from .NET API"}
+$ docker rm -f localhost-troubleshooting-api
+localhost-troubleshooting-api
+$ docker rmi localhost-troubleshooting:broken localhost-troubleshooting:fixed
+Untagged: localhost-troubleshooting:broken
+Deleted: sha256:b869b79358dd5487550ebabfe08bc687f54642a0d395c96d5bdd5bda4a77588e
+Untagged: localhost-troubleshooting:fixed
+Deleted: sha256:bf157a4f589f938053f7d26236e07195726348150c898bc36d6f98adcff16f41
