@@ -1,0 +1,151 @@
+Tue Dec 22 12:53:29 FLEST 2026
+
+$ docker build -f Dockerfile.single -t myapp:single ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.single
+#1 transferring dockerfile: 201B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 105B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/5] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 96B 0.0s done
+#4 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY . .
+#7 CACHED
+
+#8 [4/5] RUN dotnet publish -c Release -o /app/publish
+#8 CACHED
+
+#9 [5/5] WORKDIR /app/publish
+#9 CACHED
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 exporting manifest sha256:219cc6889c8e3fe54d2e1bcaa767d8e0ee6d718559731c8a96c9294d605ee76c done
+#10 exporting config sha256:2b23c28dcbdc45233dcb611b5f92abe34003a79ac1174059c196090241481d4b done
+#10 exporting attestation manifest sha256:7bc505122b060ce67ff1bcf9a9ace2a5d4abfe976d79dfd234f1df0b16b8f250
+#10 exporting attestation manifest sha256:7bc505122b060ce67ff1bcf9a9ace2a5d4abfe976d79dfd234f1df0b16b8f250 0.1s done
+#10 exporting manifest list sha256:c271a17554c40a708f313e131861146e40505c4b23caabfedb5010de301e46dc
+#10 exporting manifest list sha256:c271a17554c40a708f313e131861146e40505c4b23caabfedb5010de301e46dc 0.1s done
+#10 naming to docker.io/library/myapp:single
+#10 naming to docker.io/library/myapp:single done
+#10 unpacking to docker.io/library/myapp:single 0.1s done
+#10 DONE 0.6s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/yz7j1jygjlyhw09lbakp6aj4s
+exit=0 elapsed=3s
+
+$ docker build -f Dockerfile.multi -t myapp:multi ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.multi
+#1 transferring dockerfile: 283B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#5 DONE 0.1s
+
+#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#6 resolve mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244 0.1s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 96B done
+#7 DONE 0.0s
+
+#8 [stage-1 2/3] WORKDIR /app
+#8 CACHED
+
+#9 [build 2/4] WORKDIR /src
+#9 CACHED
+
+#10 [build 3/4] COPY . .
+#10 CACHED
+
+#11 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#11 CACHED
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:4a2e8bcfc13ddbee31f4ae16c7de65ec23e38271b229252733a6050471a3eeef done
+#13 exporting config sha256:241c3deec0b76981a28dbf138a9b05fa476b12b5a2609802372c6d6b6d1e25e6 done
+#13 exporting attestation manifest sha256:dc34bf81c26585e6968d7592f355e39a8d2aef21b1a58911189d929aca72b57c 0.0s done
+#13 exporting manifest list sha256:d88bb6d7f1c8832bc2e806ff44cd6720251ee73ea42381deacadf9ec74fa5588 0.0s done
+#13 naming to docker.io/library/myapp:multi done
+#13 unpacking to docker.io/library/myapp:multi 0.0s done
+#13 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/6k5wfeuwg7eo3uez2mtsij4ow
+exit=0 elapsed=2s
+
+$ docker images | grep myapp
+motrecristian09/myapp:1.0.0                                                     6f1b9344981c        160MB         49.7MB        
+motrecristian09/myapp:latest                                                    6f1b9344981c        160MB         49.7MB        
+myapp-layers:latest                                                             936003754bad        326MB         92.9MB        
+myapp:cache-after                                                               978bd9e09442        322MB         92.1MB        
+myapp:cache-before                                                              91bdc879f2fb        322MB         92.1MB        
+myapp:ctx-clean                                                                 fd00a99da276       1.24GB          342MB        
+myapp:ctx-dirty                                                                 dd64dd881700       1.52GB          479MB        
+myapp:debug                                                                     65ed8936b9a1        322MB         92.1MB        
+myapp:multi                                                                     d88bb6d7f1c8        160MB         49.7MB        
+myapp:net9                                                                      807953afadca        169MB         52.4MB        
+myapp:prod                                                                      7d58d41a19cb        160MB         49.7MB        
+myapp:single                                                                    c271a17554c4       1.24GB          342MB        
+
+$ for i in myapp:single myapp:multi; do echo "$i: $(docker image inspect --format '{{len .RootFS.Layers}}' $i) layers, $(docker image inspect --format '{{.Size}}' $i) bytes"; done
+myapp:single: 15 layers, 341803659 bytes
+myapp:multi: 8 layers, 49728748 bytes
+
+$ docker run -d --name run-single -p 8081:8080 myapp:single && sleep 3 && curl -s http://localhost:8081/info && docker rm -f run-single
+3cb597d19006bca64068167e682dfadaa698416250a00bfb8dae6e102ae39a61
+{"app":"MyApp","framework":".NET 8.0.34","os":"Debian GNU/Linux 12 (bookworm)"}
+run-single
+
+$ docker run -d --name run-multi -p 8081:8080 myapp:multi && sleep 3 && curl -s http://localhost:8081/info && docker rm -f run-multi
+35c63e5233e7d674ed0e2b9925dab33ac0efbd0f1d0da9e4feaa2db6531c0970
+{"app":"MyApp","framework":".NET 8.0.34","os":"Alpine Linux v3.24"}
+run-multi
+
+$ for img in myapp:single myapp:multi; do for r in 1 2 3; do s=$(date +%s%3N); docker run -d --name start-$r -p 8081:8080 $img >/dev/null; for i in $(seq 1 300); do code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/health); [ "$code" = "200" ] && break; sleep 0.02; done; e=$(date +%s%3N); echo "$img run$r: $((e-s)) ms"; docker rm -f start-$r >/dev/null; done; done
+myapp:single run1: 1052 ms
+myapp:single run2: 1503 ms
+myapp:single run3: 2063 ms
+myapp:multi run1: 2096 ms
+myapp:multi run2: 1186 ms
+myapp:multi run3: 1258 ms
+
+=== containers of mine:
+none

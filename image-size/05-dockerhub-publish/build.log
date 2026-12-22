@@ -1,0 +1,79 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 513B 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.6s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#4 ...
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#5 DONE 0.2s
+
+#4 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#4 DONE 0.2s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 105B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#8 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#8 DONE 0.1s
+
+#9 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#9 resolve mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244 0.1s done
+#9 DONE 0.1s
+
+#10 [stage-1 2/3] WORKDIR /app
+#10 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 515B done
+#7 DONE 0.0s
+
+#11 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#11 CACHED
+
+#12 [build 2/6] WORKDIR /src
+#12 CACHED
+
+#13 [build 3/6] COPY MyApp.csproj ./
+#13 CACHED
+
+#14 [build 5/6] COPY . .
+#14 CACHED
+
+#15 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore /p:UseAppHost=false
+#15 4.876   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#15 4.922   MyApp -> /out/
+#15 DONE 5.0s
+
+#16 [stage-1 3/3] COPY --from=build /out .
+#16 DONE 0.3s
+
+#17 exporting to image
+#17 exporting layers 0.1s done
+#17 exporting manifest sha256:0d415089ecf87348431064ed2e384be22c23f7ae637ca3955d075ce684fd600d 0.0s done
+#17 exporting config sha256:bef39dfc9c8abc6a5e63583089cb91cae92180bd05b3a72be6cff2dbf48976cb 0.0s done
+#17 exporting attestation manifest sha256:a8ea197c0a804c83ca14ca05c71e881627b92bb04ad3482d3b5eba946f5238a6 0.0s done
+#17 exporting manifest list sha256:6f1b9344981cb785a86e26b46c4a735b7060e3e2066a56cf5f60690c16c31b44
+#17 exporting manifest list sha256:6f1b9344981cb785a86e26b46c4a735b7060e3e2066a56cf5f60690c16c31b44 0.0s done
+#17 naming to docker.io/motrecristian09/myapp:1.0.0 done
+#17 unpacking to docker.io/motrecristian09/myapp:1.0.0 0.1s done
+#17 naming to docker.io/motrecristian09/myapp:latest done
+#17 unpacking to docker.io/motrecristian09/myapp:latest
+#17 unpacking to docker.io/motrecristian09/myapp:latest 0.0s done
+#17 DONE 0.5s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/to4trii3sabb7xt9x8cuduv3k

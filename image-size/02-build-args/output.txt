@@ -1,0 +1,201 @@
+Tue Dec 22 12:54:18 FLEST 2026
+
+$ docker build -f Dockerfile -t myapp:prod ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 438B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.2s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#5 DONE 0.1s
+
+#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#6 resolve mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244 0.0s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 96B done
+#7 DONE 0.0s
+
+#8 [stage-1 2/3] WORKDIR /app
+#8 CACHED
+
+#9 [build 2/4] WORKDIR /src
+#9 CACHED
+
+#10 [build 3/4] COPY . .
+#10 CACHED
+
+#11 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#11 CACHED
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:5db0c58b4bb94d61a72a9f55137e8ccb90eef5adc1f88cf9d86b812f16fcaa2f 0.0s done
+#13 exporting config sha256:e14d2881d5c0b4b2a41d198a603b233facf981c9d1966b1832f6d24dd67b0c63 0.0s done
+#13 exporting attestation manifest sha256:104f4b640617df2b51210dfa091e4a91af6a7a0ad3163698e7a32d05dc0fa742 0.0s done
+#13 exporting manifest list sha256:7a81c42bf8cfd572246d1f7a7c8da4f3543d94a96dacdb653f6eab4c25fa45d7
+#13 exporting manifest list sha256:7a81c42bf8cfd572246d1f7a7c8da4f3543d94a96dacdb653f6eab4c25fa45d7 0.0s done
+#13 naming to docker.io/library/myapp:prod done
+#13 unpacking to docker.io/library/myapp:prod 0.0s done
+#13 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/4i19a0hm1cvpmb5tyu3zuyusl
+exit=0 elapsed=2s
+
+$ docker build -f Dockerfile --build-arg BUILD_CONFIG=Debug --build-arg BASE_IMAGE=bookworm-slim -t myapp:debug ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 438B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#6 resolve mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.1s done
+#6 DONE 0.1s
+
+#7 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#7 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#7 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 96B done
+#5 DONE 0.0s
+
+#8 [build 3/4] COPY . .
+#8 CACHED
+
+#9 [build 4/4] RUN dotnet publish -c Debug -o /app/publish
+#9 CACHED
+
+#10 [stage-1 2/3] WORKDIR /app
+#10 CACHED
+
+#11 [build 2/4] WORKDIR /src
+#11 CACHED
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:63e81333f012e743ddbea28920537657753a6540f54ba24dc7f2a55b70d8dd7c 0.0s done
+#13 exporting config sha256:0f256f9c27fae168c3dfb37c91a4063a9cfbc294db9624406db88855ad4e8ef6 0.0s done
+#13 exporting attestation manifest sha256:bc454479faff8bdf5d14e72ab4268b3c1e2c6c5e1061a57c41591e783666a918 0.0s done
+#13 exporting manifest list sha256:b0cbb86e4df1cf10796f5fe72b1ca8cc9fba0dcb66840d88f7e76504431585d4 0.0s done
+#13 naming to docker.io/library/myapp:debug done
+#13 unpacking to docker.io/library/myapp:debug 0.0s done
+#13 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/v34ihwempv97aezpfzj9gwz80
+exit=0 elapsed=2s
+
+$ docker build -f Dockerfile --build-arg DOTNET_VERSION=9.0 -t myapp:net9 ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 438B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:9.0
+#2 ...
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:9.0-alpine
+#3 DONE 0.2s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:9.0
+#2 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:9.0@sha256:1dfdb27e9c2c345cb598925ccf6b13719ecfebea8467bd4745c23a3c108cdf84
+#6 resolve mcr.microsoft.com/dotnet/sdk:9.0@sha256:1dfdb27e9c2c345cb598925ccf6b13719ecfebea8467bd4745c23a3c108cdf84 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine@sha256:59afaf6cbc8baabc6f0f15b994d3311aa5fa4f8ce44bf6b681b10080e0ce323a
+#7 resolve mcr.microsoft.com/dotnet/aspnet:9.0-alpine@sha256:59afaf6cbc8baabc6f0f15b994d3311aa5fa4f8ce44bf6b681b10080e0ce323a 0.0s done
+#7 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 96B done
+#5 DONE 0.0s
+
+#8 [stage-1 2/3] WORKDIR /app
+#8 CACHED
+
+#9 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#9 CACHED
+
+#10 [build 2/4] WORKDIR /src
+#10 CACHED
+
+#11 [build 3/4] COPY . .
+#11 CACHED
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 exporting manifest sha256:905683bc4a468674bb6526501863709f776dd0a776ed53c632868cf9ec2906c2 done
+#13 exporting config sha256:4c8a0dc64cb614534e5c8897172c0708cb48c6e92b1ea3ca1177b613b0ae7c89 done
+#13 exporting attestation manifest sha256:a753883d948b36a1b2cc233fbc86ed0c8fdc63ae9b778559b264e85f848c0511 0.0s done
+#13 exporting manifest list sha256:7c327b1f0384d39661fdec46f3c3c9397f45bfe780442cfa266abbb48d303ac8 0.0s done
+#13 naming to docker.io/library/myapp:net9 done
+#13 unpacking to docker.io/library/myapp:net9 0.0s done
+#13 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/8zhu105qio96cojncg2x3mpzi
+exit=0 elapsed=2s
+
+$ docker images | grep -E "myapp:(prod|debug|net9)"
+myapp:debug                                                                     b0cbb86e4df1        322MB         92.1MB        
+myapp:net9                                                                      7c327b1f0384        169MB         52.4MB        
+myapp:prod                                                                      7a81c42bf8cf        160MB         49.7MB        
+
+$ for t in prod debug net9; do docker run -d --name arg-check -p 8081:8080 myapp:$t >/dev/null; sleep 3; echo "myapp:$t -> $(curl -s http://localhost:8081/info)"; docker rm -f arg-check >/dev/null; done
+myapp:prod -> {"app":"MyApp","framework":".NET 8.0.34","os":"Alpine Linux v3.24"}
+myapp:debug -> {"app":"MyApp","framework":".NET 8.0.34","os":"Debian GNU/Linux 12 (bookworm)"}
+myapp:net9 -> {"app":"MyApp","framework":".NET 9.0.23","os":"Alpine Linux v3.24"}
+
+$ docker image inspect --format '{{len .RootFS.Layers}}' myapp:prod myapp:debug myapp:net9
+8
+8
+8
+
+$ docker ps -a --format '{{.Names}}' | grep -E 'arg-check' || echo none
+none (arg-check removed)

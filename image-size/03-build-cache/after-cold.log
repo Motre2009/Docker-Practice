@@ -1,0 +1,103 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 440B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 ...
+
+#3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.6s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 DONE 0.1s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0B / 15.19MB 0.2s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 1.05MB / 15.19MB 0.8s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 2.10MB / 15.19MB 1.4s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 3.15MB / 15.19MB 1.8s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 4.19MB / 15.19MB 2.3s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 5.24MB / 15.19MB 2.7s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 6.29MB / 15.19MB 3.3s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 7.34MB / 15.19MB 3.9s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 8.39MB / 15.19MB 4.2s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 9.44MB / 15.19MB 4.7s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 10.49MB / 15.19MB 5.1s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 11.53MB / 15.19MB 5.7s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 12.58MB / 15.19MB 6.2s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 13.63MB / 15.19MB 6.6s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 14.68MB / 15.19MB 7.1s
+#4 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 7.1s done
+#4 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315
+#4 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.2s done
+#4 DONE 7.5s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#5 ...
+
+#6 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#6 DONE 0.2s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#5 DONE 0.2s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 105B done
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#8 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#8 DONE 0.1s
+
+#9 [build 2/6] WORKDIR /src
+#9 CACHED
+
+#10 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#10 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.1s done
+#10 DONE 0.1s
+
+#11 [stage-1 2/3] WORKDIR /app
+#11 CACHED
+
+#12 [internal] load build context
+#12 transferring context: 515B done
+#12 DONE 0.0s
+
+#13 [build 3/6] COPY MyApp.csproj ./
+#13 DONE 0.1s
+
+#14 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#14 1.148   Determining projects to restore...
+#14 1.638   Restored /src/MyApp.csproj (in 85 ms).
+#14 DONE 1.7s
+
+#15 [build 5/6] COPY . .
+#15 DONE 0.1s
+
+#16 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore
+#16 4.330   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#16 4.465   MyApp -> /out/
+#16 DONE 4.7s
+
+#17 [stage-1 3/3] COPY --from=build /out .
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.1s done
+#18 exporting manifest sha256:956545238b3fe7d948c40927bd5a361e5ba0f6024d833d1363ef5106ca50fd8a 0.0s done
+#18 exporting config sha256:5541930aa9cb197e005ef726333f3613b95b74f7b021cf041b0bc78d8e00ef36 0.0s done
+#18 exporting attestation manifest sha256:ba8173769a47fab9c72a0744bbca505632e8fb44f995a0d7fe91b20ddcc860de 0.1s done
+#18 exporting manifest list sha256:25262fb4eb99d68259f631d889b2012670e75afe06e27d4057191c2d0218f02c
+#18 exporting manifest list sha256:25262fb4eb99d68259f631d889b2012670e75afe06e27d4057191c2d0218f02c 0.0s done
+#18 naming to docker.io/library/myapp:cache-after done
+#18 unpacking to docker.io/library/myapp:cache-after 0.1s done
+#18 DONE 0.5s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/vud33e1pex4u3hxrc7d0a102e

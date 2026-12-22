@@ -1,0 +1,615 @@
+Tue Dec 22 12:54:55 FLEST 2026
+
+$ docker build --no-cache --progress=plain -f Dockerfile.before -t myapp:cache-before ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.before
+#1 transferring dockerfile: 292B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#5 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#5 CACHED
+
+#6 [stage-0 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 2/6] WORKDIR /app
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 96B done
+#8 DONE 0.0s
+
+#9 [stage-0 3/6] COPY . .
+#9 DONE 0.0s
+
+#10 [stage-0 4/6] RUN dotnet restore
+#10 1.662   Determining projects to restore...
+#10 2.387   Restored /app/MyApp.csproj (in 113 ms).
+#10 DONE 2.4s
+
+#11 [stage-0 5/6] RUN dotnet build -c Release
+#11 1.137   Determining projects to restore...
+#11 1.591   All projects are up-to-date for restore.
+#11 4.564   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#11 4.583 
+#11 4.584 Build succeeded.
+#11 4.584     0 Warning(s)
+#11 4.584     0 Error(s)
+#11 4.585 
+#11 4.585 Time Elapsed 00:00:03.95
+#11 DONE 4.6s
+
+#12 [stage-0 6/6] RUN dotnet publish -c Release -o /out
+#12 0.895   Determining projects to restore...
+#12 1.294   All projects are up-to-date for restore.
+#12 1.609   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#12 1.669   MyApp -> /out/
+#12 DONE 1.7s
+
+#13 [stage-1 2/2] COPY --from=0 /out .
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:1a43e600ae8d09ad495c6c32e37979b6e5451ced1a08b6c4245962644f21260c done
+#14 exporting config sha256:ee497606250e1f6ea9d32900de2f97f18326b53ae65257ce5f2415feb1f549d7 0.0s done
+#14 exporting attestation manifest sha256:7f79fbaac2cd567a146d86f8c4bd110dfd1cd4aed0c9bc4156732c8cf1f20c2c 0.0s done
+#14 exporting manifest list sha256:c99589f6dd7090ffc1ce99d62207ea72df09b192923769c0ac0bc50189fe1b76 0.0s done
+#14 naming to docker.io/library/myapp:cache-before done
+#14 unpacking to docker.io/library/myapp:cache-before 0.0s done
+#14 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/hm3znmaplf5103ys8q0p9y4u1
+exit=0 elapsed=11454ms
+
+$ docker build --no-cache --progress=plain -f Dockerfile -t myapp:cache-after ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 440B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 ...
+
+#3 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.9s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#5 ...
+
+#6 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#6 DONE 0.2s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#5 DONE 0.4s
+
+#7 [internal] load .dockerignore
+#7 transferring context: 105B done
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#8 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#8 DONE 0.0s
+
+#9 [build 2/6] WORKDIR /src
+#9 CACHED
+
+#10 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#10 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#10 DONE 0.0s
+
+#11 [stage-1 2/3] WORKDIR /app
+#11 CACHED
+
+#12 [internal] load build context
+#12 transferring context: 96B done
+#12 DONE 0.0s
+
+#13 [build 3/6] COPY MyApp.csproj ./
+#13 DONE 0.0s
+
+#14 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#14 0.818   Determining projects to restore...
+#14 1.265   Restored /src/MyApp.csproj (in 83 ms).
+#14 DONE 1.3s
+
+#15 [build 5/6] COPY . .
+#15 DONE 0.0s
+
+#16 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore
+#16 3.585   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#16 3.627   MyApp -> /out/
+#16 DONE 3.7s
+
+#17 [stage-1 3/3] COPY --from=build /out .
+#17 DONE 0.0s
+
+#18 exporting to image
+#18 exporting layers 0.1s done
+#18 exporting manifest sha256:6829aeef31f306550a91a35e6f46f31ea0a76076e491efd84ce602404ac57a59 0.0s done
+#18 exporting config sha256:44e6c130ce24bd3d8c12ee4e4a5abbab778ce396ac3b6592b756b08be18f592d done
+#18 exporting attestation manifest sha256:67bfcce99be45b3135735718caff21bc81369ce7ef000d3b6e0da6287a05ce1f 0.0s done
+#18 exporting manifest list sha256:9c7975fe06f28b572556ce76e98a9938de883d98b2a4f64c15bc3d1607bbff9c done
+#18 naming to docker.io/library/myapp:cache-after done
+#18 unpacking to docker.io/library/myapp:cache-after 0.0s done
+#18 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/uwzjtmpgg1kukm7vd4ffegti9
+exit=0 elapsed=8625ms
+
+$ docker build -f Dockerfile.before -t myapp:cache-before ../app   # без змін у коді
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.before
+#1 transferring dockerfile: 292B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#5 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-0 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 96B done
+#7 DONE 0.0s
+
+#8 [stage-0 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [stage-0 3/6] COPY . .
+#9 CACHED
+
+#10 [stage-0 4/6] RUN dotnet restore
+#10 CACHED
+
+#11 [stage-0 5/6] RUN dotnet build -c Release
+#11 CACHED
+
+#12 [stage-0 6/6] RUN dotnet publish -c Release -o /out
+#12 CACHED
+
+#13 [stage-1 2/2] COPY --from=0 /out .
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:1a43e600ae8d09ad495c6c32e37979b6e5451ced1a08b6c4245962644f21260c done
+#14 exporting config sha256:ee497606250e1f6ea9d32900de2f97f18326b53ae65257ce5f2415feb1f549d7 done
+#14 exporting attestation manifest sha256:2c157f477602f143e023609261046dd7b5bdbe8ef6d61d805d4f9dbdda6ea03c 0.0s done
+#14 exporting manifest list sha256:3c36aaa04040a7a89b1a52c33aa92adfddb0cd86a9018af20eba44bf66bb44aa 0.0s done
+#14 naming to docker.io/library/myapp:cache-before done
+#14 unpacking to docker.io/library/myapp:cache-before done
+#14 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/2gl4zrwbg1660bs05loducoan
+exit=0 elapsed=1034ms
+
+$ docker build -f Dockerfile -t myapp:cache-after ../app   # без змін у коді
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 440B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.5s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#4 DONE 0.1s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#5 DONE 0.1s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 105B done
+#6 DONE 0.0s
+
+#7 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#7 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#7 DONE 0.0s
+
+#8 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#8 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 96B 0.0s done
+#9 DONE 0.0s
+
+#10 [stage-1 2/3] WORKDIR /app
+#10 CACHED
+
+#11 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore
+#11 CACHED
+
+#12 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#12 CACHED
+
+#13 [build 2/6] WORKDIR /src
+#13 CACHED
+
+#14 [build 5/6] COPY . .
+#14 CACHED
+
+#15 [build 3/6] COPY MyApp.csproj ./
+#15 CACHED
+
+#16 [stage-1 3/3] COPY --from=build /out .
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:6829aeef31f306550a91a35e6f46f31ea0a76076e491efd84ce602404ac57a59 done
+#17 exporting config sha256:44e6c130ce24bd3d8c12ee4e4a5abbab778ce396ac3b6592b756b08be18f592d done
+#17 exporting attestation manifest sha256:b2362db771cd35226ed392cfb908479f61f54f99f4f1c047ae698044ecb2c621
+#17 exporting attestation manifest sha256:b2362db771cd35226ed392cfb908479f61f54f99f4f1c047ae698044ecb2c621 0.0s done
+#17 exporting manifest list sha256:38517c22290bc6965d68d92a747664c459be827114e4c3fcade6838a1ef517a3 0.0s done
+#17 naming to docker.io/library/myapp:cache-after done
+#17 unpacking to docker.io/library/myapp:cache-after 0.0s done
+#17 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/hxn1g0017vqaflne2sdcea61l
+exit=0 elapsed=2030ms
+
+$ # зміна коду: щоб не чіпати файли теми, контекст — копія app/ у /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+$ cp -r ../app /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+
+$ sed -i 's/Hello from MyApp/Hello from MyApp 2026-12-22-b1/' /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app/Program.cs   # зміна коду
+$ docker build -f Dockerfile.before -t myapp:cache-before /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.before
+#1 transferring dockerfile: 292B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [stage-0 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#6 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 901B done
+#7 DONE 0.0s
+
+#8 [stage-0 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [stage-0 3/6] COPY . .
+#9 DONE 0.0s
+
+#10 [stage-0 4/6] RUN dotnet restore
+#10 0.920   Determining projects to restore...
+#10 1.511   Restored /app/MyApp.csproj (in 68 ms).
+#10 DONE 1.5s
+
+#11 [stage-0 5/6] RUN dotnet build -c Release
+#11 0.903   Determining projects to restore...
+#11 1.365   All projects are up-to-date for restore.
+#11 3.910   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#11 3.927 
+#11 3.928 Build succeeded.
+#11 3.928     0 Warning(s)
+#11 3.929     0 Error(s)
+#11 3.930 
+#11 3.930 Time Elapsed 00:00:03.46
+#11 DONE 4.0s
+
+#12 [stage-0 6/6] RUN dotnet publish -c Release -o /out
+#12 0.770   Determining projects to restore...
+#12 1.085   All projects are up-to-date for restore.
+#12 1.528   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#12 1.614   MyApp -> /out/
+#12 DONE 1.7s
+
+#6 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#6 CACHED
+
+#13 [stage-1 2/2] COPY --from=0 /out .
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:b29bcd86914abfac1ad5e3efa326b31954c470c037b6734af4439fd03b590b5c done
+#14 exporting config sha256:eba96a8f1d910d983e5f5b9110cfda30c4ad487cf335022a4ee87081e56115e9
+#14 exporting config sha256:eba96a8f1d910d983e5f5b9110cfda30c4ad487cf335022a4ee87081e56115e9 done
+#14 exporting attestation manifest sha256:2402b62026f51dd1383f441d670dd58a7ea988289147f32817d346415b1a86d5 0.0s done
+#14 exporting manifest list sha256:483eeb586605ac0e3961171fe8b496568dfb89ef1a75ad69216420ae7f5aa2c9 0.0s done
+#14 naming to docker.io/library/myapp:cache-before done
+#14 unpacking to docker.io/library/myapp:cache-before 0.0s done
+#14 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/rnttpypag8kzrck91c5k29i5b
+exit=0 elapsed=9223ms
+
+$ sed -i 's/Hello from MyApp/Hello from MyApp 2026-12-22-a1/' /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app/Program.cs   # зміна коду
+$ docker build -f Dockerfile -t myapp:cache-after /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 440B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.2s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#4 DONE 0.1s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#5 DONE 0.1s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 105B done
+#6 DONE 0.0s
+
+#7 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#7 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#8 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 529B done
+#9 DONE 0.0s
+
+#10 [build 2/6] WORKDIR /src
+#10 CACHED
+
+#11 [build 3/6] COPY MyApp.csproj ./
+#11 CACHED
+
+#12 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#12 CACHED
+
+#13 [build 5/6] COPY . .
+#13 DONE 0.0s
+
+#14 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore
+#14 3.464   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#14 3.512   MyApp -> /out/
+#14 DONE 3.6s
+
+#15 [stage-1 2/3] WORKDIR /app
+#15 CACHED
+
+#16 [stage-1 3/3] COPY --from=build /out .
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers 0.1s done
+#17 exporting manifest sha256:fed5fe13133dc12a756b07c88b3b99b8ea47d3995317860ed7169d4d64277dd2 0.0s done
+#17 exporting config sha256:afff7c0b5cddcefb54227272e362e4f2ef3bb06d4f3e59a8d00aea1470f5dd48
+#17 exporting config sha256:afff7c0b5cddcefb54227272e362e4f2ef3bb06d4f3e59a8d00aea1470f5dd48 0.0s done
+#17 exporting attestation manifest sha256:dbc2b95b5fddbcb6fcf36864a04d95cbb727e9d5bf056c821fa4372c4a4d3074 0.0s done
+#17 exporting manifest list sha256:fa53eb96db6799947f6240a2294a8128be7001aae6bde1be40de4694ff227b34 0.0s done
+#17 naming to docker.io/library/myapp:cache-after done
+#17 unpacking to docker.io/library/myapp:cache-after 0.0s done
+#17 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ccx43hw8emlqro95vuzdw30bd
+exit=0 elapsed=5776ms
+
+$ sed -i 's/Hello from MyApp/Hello from MyApp 2026-12-22-b2/' /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app/Program.cs   # зміна коду
+$ docker build -f Dockerfile.before -t myapp:cache-before /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.before
+#1 transferring dockerfile: 292B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-0 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#7 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#7 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 529B done
+#5 DONE 0.0s
+
+#8 [stage-0 2/6] WORKDIR /app
+#8 CACHED
+
+#9 [stage-0 3/6] COPY . .
+#9 DONE 0.0s
+
+#10 [stage-0 4/6] RUN dotnet restore
+#10 0.836   Determining projects to restore...
+#10 1.266   Restored /app/MyApp.csproj (in 66 ms).
+#10 DONE 1.3s
+
+#11 [stage-0 5/6] RUN dotnet build -c Release
+#11 0.845   Determining projects to restore...
+#11 1.219   All projects are up-to-date for restore.
+#11 6.612   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#11 6.629 
+#11 6.630 Build succeeded.
+#11 6.630     0 Warning(s)
+#11 6.630     0 Error(s)
+#11 6.631 
+#11 6.631 Time Elapsed 00:00:06.24
+#11 DONE 6.7s
+
+#12 [stage-0 6/6] RUN dotnet publish -c Release -o /out
+#12 0.810   Determining projects to restore...
+#12 1.195   All projects are up-to-date for restore.
+#12 1.511   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#12 1.569   MyApp -> /out/
+#12 DONE 1.6s
+
+#7 [stage-1 1/2] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#7 CACHED
+
+#13 [stage-1 2/2] COPY --from=0 /out .
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:6363b7b877a041dea5b48aa7047672daff2b8542412d6ed4d6a8434cb4c0fb69 0.0s done
+#14 exporting config sha256:2c50811769b2329e7e2e24adc67aa8bfbf153ce3c430a11ad9ae2d1c7aea4d74 done
+#14 exporting attestation manifest sha256:146a46e56d098965f817aac491ece34a4cb69119b1e9dd7ac5d26cd5b9637fe8 0.0s done
+#14 exporting manifest list sha256:e424e4471df559530017db28f84132f73acea207f9f3dc4824707899e6f680b2 0.0s done
+#14 naming to docker.io/library/myapp:cache-before done
+#14 unpacking to docker.io/library/myapp:cache-before 0.0s done
+#14 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ke2vmfeimrdh10r5veg867wzn
+exit=0 elapsed=8939ms
+
+$ sed -i 's/Hello from MyApp/Hello from MyApp 2026-12-22-a2/' /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app/Program.cs   # зміна коду
+$ docker build -f Dockerfile -t myapp:cache-after /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 440B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.5s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0
+#4 DONE 0.1s
+
+#5 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#5 DONE 0.1s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 105B done
+#6 DONE 0.0s
+
+#7 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+#7 resolve mcr.microsoft.com/dotnet/aspnet:8.0@sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520 0.0s done
+#7 DONE 0.0s
+
+#8 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#8 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 529B done
+#9 DONE 0.0s
+
+#10 [build 2/6] WORKDIR /src
+#10 CACHED
+
+#11 [build 3/6] COPY MyApp.csproj ./
+#11 CACHED
+
+#12 [build 4/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore
+#12 CACHED
+
+#13 [build 5/6] COPY . .
+#13 DONE 0.0s
+
+#14 [build 6/6] RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish -c Release -o /out --no-restore
+#14 3.542   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#14 3.592   MyApp -> /out/
+#14 DONE 3.7s
+
+#15 [stage-1 2/3] WORKDIR /app
+#15 CACHED
+
+#16 [stage-1 3/3] COPY --from=build /out .
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers 0.1s done
+#17 exporting manifest sha256:b428e3d4e3e4a08c78345c4fb74b212ff1b446cd9e6b6a813749ebef78f71afa 0.0s done
+#17 exporting config sha256:de1506d13af13991ab767672affc4d623e6c103671cac77a01024592ed461e8e 0.0s done
+#17 exporting attestation manifest sha256:d137bd14581359cb1eda70abf6d74cc511a6b3c2fc8df4cc1eb11c29c593eb7e 0.0s done
+#17 exporting manifest list sha256:3685cc9799a38c6af64b8bc715c0d4ccfedd634ef2e0dbfac401fc5ded9b2854 0.0s done
+#17 naming to docker.io/library/myapp:cache-after done
+#17 unpacking to docker.io/library/myapp:cache-after 0.0s done
+#17 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/smod3xgjlol26tm4787k2zgpm
+exit=0 elapsed=6259ms
+
+$ rm -rf /c/Users/admin/AppData/Local/Temp/opencode/imgsize-app
+
+=== Підсумок замірів (цей прогін) ===
+before, --no-cache (холодна):        11454 ms
+after,  --no-cache (холодна):         8625 ms
+before, без змін у коді (кеш):        1034 ms
+after,  без змін у коді (кеш):        2030 ms
+before, зміна коду (2 заміри):        9223 ms, 8939 ms  -> середнє 9081 ms
+after,  зміна коду (2 заміри):        5776 ms, 6259 ms  -> середнє 6018 ms
+Скорочення повторної збірки при зміні коду: 9081 -> 6018 ms (-33.7%)
+У лозі after видно: COPY MyApp.csproj і RUN dotnet restore = CACHED, виконується лише COPY . . і publish.
+Код у app/Program.cs не змінювався: замір із зміною коду робився на копії app/ у тимчасовій папці.

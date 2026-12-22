@@ -1,0 +1,110 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.multi
+#1 transferring dockerfile: 283B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.1s
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#6 DONE 0.1s
+
+#7 [build 2/4] WORKDIR /src
+#7 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 96B done
+#5 DONE 0.1s
+
+#8 [build 3/4] COPY . .
+#8 DONE 0.1s
+
+#9 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#9 resolve mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244 0.1s done
+#9 DONE 0.5s
+
+#10 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#10 2.659   Determining projects to restore...
+#10 4.515   Restored /src/MyApp.csproj (in 319 ms).
+#10 ...
+
+#9 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 4.19MB / 11.46MB 4.5s
+#9 sha256:88f40060b8ceff7685875ee61496cd13ac0e48a49fde716d757fe9a74dc6d00e 168B / 168B 0.5s done
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 3.15MB / 33.20MB 4.4s
+#9 sha256:1a3eb3bf1eaba98b6d39b7e3adabe5b0fcf67b14eb65639238b7b4db005c473b 949B / 949B 0.5s done
+#9 sha256:1ef2245ced40ce83a739fff4cff6e22a46890f091ab10f70544ff9c9411b3d13 1.17MB / 1.17MB 2.4s done
+#9 extracting sha256:1ef2245ced40ce83a739fff4cff6e22a46890f091ab10f70544ff9c9411b3d13 0.2s done
+#9 extracting sha256:1a3eb3bf1eaba98b6d39b7e3adabe5b0fcf67b14eb65639238b7b4db005c473b 0.1s done
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 5.24MB / 33.20MB 5.3s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 5.24MB / 11.46MB 5.6s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 6.29MB / 11.46MB 7.6s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 7.34MB / 33.20MB 7.6s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 7.34MB / 11.46MB 8.5s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 9.44MB / 33.20MB 9.1s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 8.39MB / 11.46MB 9.7s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 9.44MB / 11.46MB 10.6s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 11.53MB / 33.20MB 10.5s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 10.49MB / 11.46MB 11.5s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 13.63MB / 33.20MB 11.8s
+#9 sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 11.46MB / 11.46MB 12.4s done
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 15.73MB / 33.20MB 12.9s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 17.83MB / 33.20MB 13.8s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 19.92MB / 33.20MB 14.5s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 22.02MB / 33.20MB 15.4s
+#9 ...
+
+#10 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#10 15.99   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#10 16.19   MyApp -> /app/publish/
+#10 DONE 16.6s
+
+#9 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 24.12MB / 33.20MB 16.5s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 26.21MB / 33.20MB 17.1s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 28.31MB / 33.20MB 17.8s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 30.41MB / 33.20MB 18.7s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 32.51MB / 33.20MB 19.6s
+#9 sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 33.20MB / 33.20MB 19.9s done
+#9 extracting sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897
+#9 extracting sha256:9047d0629b30b470b198a20a4af30867b10359f8203342fcd3521ae552090897 0.8s done
+#9 DONE 21.3s
+
+#9 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#9 extracting sha256:88f40060b8ceff7685875ee61496cd13ac0e48a49fde716d757fe9a74dc6d00e 0.1s done
+#9 extracting sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2
+#9 extracting sha256:e5a08089e2d861afbf3cff8f1a07bdf2736edb2b4604ddcc469b88d30c16c7c2 0.4s done
+#9 DONE 21.7s
+
+#11 [stage-1 2/3] WORKDIR /app
+#11 DONE 0.4s
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 DONE 0.1s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.3s done
+#13 exporting manifest sha256:4a2e8bcfc13ddbee31f4ae16c7de65ec23e38271b229252733a6050471a3eeef 0.0s done
+#13 exporting config sha256:241c3deec0b76981a28dbf138a9b05fa476b12b5a2609802372c6d6b6d1e25e6 0.0s done
+#13 exporting attestation manifest sha256:a4dd8999ee60c77aeaf855c2822428ffca29b29a46d3085eaa14e5823980e251
+#13 exporting attestation manifest sha256:a4dd8999ee60c77aeaf855c2822428ffca29b29a46d3085eaa14e5823980e251 0.1s done
+#13 exporting manifest list sha256:494a7613a52fda98793614e26865fc9635610f42cdce47df408289dafa3e47c9 0.0s done
+#13 naming to docker.io/library/myapp:multi
+#13 naming to docker.io/library/myapp:multi done
+#13 unpacking to docker.io/library/myapp:multi 0.1s done
+#13 DONE 0.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/pnbs31gr5mz3ndlte969g4oh7

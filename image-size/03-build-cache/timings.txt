@@ -1,0 +1,3 @@
+after-cold.log rc=0 elapsed=20144ms
+after-nochange.log rc=0 elapsed=1830ms
+after-change.log rc=0 elapsed=7409ms

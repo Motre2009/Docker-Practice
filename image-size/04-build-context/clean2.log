@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 135B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 137B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#4 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 2.29kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY . .
+#7 DONE 0.5s
+
+#8 [4/4] RUN dotnet publish -c Release -o /out
+#8 0.874   Determining projects to restore...
+#8 1.464   Restored /app/MyApp.csproj (in 84 ms).
+#8 3.859   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#8 3.912   MyApp -> /out/
+#8 DONE 4.0s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.2s done
+#9 exporting manifest sha256:08606506502a001693c4f2bfea7b8a5d503c127c42855d75ec085662b33861a7 0.0s done
+#9 exporting config sha256:599c727e068019a812042e8f44427f2509c1a15291c82f80688e7189a4d7c389 0.0s done
+#9 exporting attestation manifest sha256:4724b7593bd7c7c67d9c0283c0b5f6a13451b0856bfe9dab65be066beccc173f 0.1s done
+#9 exporting manifest list sha256:b0cc583c1cb278cd6bc96ec022c8b39be7a0c1f164cd1102c2fcc5f53f43abb5
+#9 exporting manifest list sha256:b0cc583c1cb278cd6bc96ec022c8b39be7a0c1f164cd1102c2fcc5f53f43abb5 0.0s done
+#9 naming to docker.io/library/myapp:ctx-clean done
+#9 unpacking to docker.io/library/myapp:ctx-clean 0.1s done
+#9 DONE 0.5s
+WARNING: current commit information was not captured by the build: failed to get git commit: fatal: bad object HEAD
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/lnwm1979aut7d8jutsrinsri7

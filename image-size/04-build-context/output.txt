@@ -1,0 +1,86 @@
+Tue Dec 22 12:56:38 FLEST 2026
+
+$ ls -la
+total 30
+drwxr-xr-x 1 admin 197121    0 Dec 22 12:56 .
+drwxr-xr-x 1 admin 197121    0 Dec 22 11:56 ..
+-rw-r--r-- 1 admin 197121   97 Dec 21 15:51 .dockerignore
+-rw-r--r-- 1 admin 197121   97 Dec 21 15:50 .dockerignore.optimal
+drwxr-xr-x 1 admin 197121    0 Dec 21 15:50 .git
+-rw-r--r-- 1 admin 197121   98 Dec 21 15:50 Dockerfile
+-rw-r--r-- 1 admin 197121  290 Dec 21 15:50 MyApp.csproj
+-rw-r--r-- 1 admin 197121  152 Dec 22 11:56 Program.cs
+drwxr-xr-x 1 admin 197121    0 Dec 21 15:31 bin
+-rw-r--r-- 1 admin 197121 1934 Dec 21 15:51 ctx-clean.log
+-rw-r--r-- 1 admin 197121 2073 Dec 21 15:51 ctx-dirty.log
+drwxr-xr-x 1 admin 197121    0 Dec 21 15:31 obj
+-rw-r--r-- 1 admin 197121   41 Dec 22 12:56 output.txt
+
+$ du -sh .git bin obj
+132M	.git
+110K	bin
+177K	obj
+
+$ # у папці вже є .dockerignore, тому «брудний» контекст збираю з копії без нього, щоб не чіпати файли теми
+$ cp -r .git bin obj MyApp.csproj Program.cs Dockerfile /c/Users/admin/AppData/Local/Temp/opencode/ctx-dirty-build/
+$ du -sh /c/Users/admin/AppData/Local/Temp/opencode/ctx-dirty-build
+132M	/c/Users/admin/AppData/Local/Temp/opencode/ctx-dirty-build
+
+$ docker build --progress=plain -t myapp:ctx-dirty /c/Users/admin/AppData/Local/Temp/opencode/ctx-dirty-build
+#3 transferring context: 2B done
+#5 transferring context: 115.37MB 5.0s
+#5 transferring context: 137.63MB 6.0s done
+exit=0 elapsed=16429ms
+
+$ docker build --progress=plain -t myapp:ctx-clean .   # у папці вже є .dockerignore
+#3 transferring context: 137B done
+#5 transferring context: 2.29kB done
+exit=0 elapsed=6513ms
+
+--- важливі рядки clean-збірки:
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 DONE 0.0s
+#6 [2/4] WORKDIR /app
+#7 [3/4] COPY . .
+#7 DONE 0.5s
+#8 [4/4] RUN dotnet publish -c Release -o /out
+#8 DONE 4.0s
+#9 DONE 0.5s
+
+$ docker images | grep -E "myapp:ctx-(dirty|clean)"
+myapp:ctx-clean                                                                 b0cc583c1cb2       1.24GB          342MB        
+myapp:ctx-dirty                                                                 174a3d2ed705       1.52GB          479MB        
+
+$ docker run --rm --entrypoint sh myapp:ctx-dirty -c 'ls -A /app; du -sh /app/.git'
+.git
+Dockerfile
+MyApp.csproj
+Program.cs
+bin
+obj
+132M	/app/.git
+
+$ docker run --rm --entrypoint sh myapp:ctx-clean -c 'ls -A /app; ls /app/.git'
+.dockerignore.optimal
+MyApp.csproj
+Program.cs
+bin
+obj
+output.txt
+ls: cannot access '/app/.git': No such file or directory
+
+$ rm -rf /c/Users/admin/AppData/Local/Temp/opencode/ctx-dirty-build
+
+=== Підсумок (цей прогін) ===
+Без .dockerignore:  transferring context: 137.63MB 6.0s done, збірка 16429 ms, образ 1.52GB / 479MB, у /app є .git (132M)
+З .dockerignore:    transferring context: 2.29kB, збірка 6513 ms, образ 1.24GB / 342MB, .git у /app немає
+Різниця: 137.63MB -> 2.29kB. У clean-контекст потрапили лише MyApp.csproj, Program.cs, .dockerignore.optimal і output.txt (сам файл звіту, тому не 104B, як у першому прогоні).
+«Брудний» контекст збирався з копії папки без .dockerignore у %TEMP%: у папці завдання .dockerignore вже є, а наявні файли не змінюються.

@@ -1,0 +1,5 @@
+/app/publish/MyApp
+/app/publish/MyApp.dll
+/app/publish/MyApp.deps.json
+/app/publish/MyApp.runtimeconfig.json
+/app/publish/MyApp.pdb

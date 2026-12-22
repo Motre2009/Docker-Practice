@@ -1,0 +1,53 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 135B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#5 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.0s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 104.23MB 4.9s
+#4 transferring context: 137.63MB 6.1s done
+#4 DONE 6.3s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY . .
+#7 DONE 2.7s
+
+#8 [4/4] RUN dotnet publish -c Release -o /out
+#8 8.052   Determining projects to restore...
+#8 9.576   All projects are up-to-date for restore.
+#8 15.70   MyApp -> /app/bin/Release/net8.0/MyApp.dll
+#8 15.91   MyApp -> /out/
+#8 DONE 16.1s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 5.7s done
+#9 exporting manifest sha256:c5ae9dbfb387d302e8664d446670a3fb72226c2c449a8f9fd7f8b43dc5849374 0.0s done
+#9 exporting config sha256:b6bbbbe8e09b0df7268d12d3b636ef2fb9c5512a42aab32a1047c266389ddd6f 0.0s done
+#9 exporting attestation manifest sha256:1b6e7e29cf13427f38c709a0f22b7bf54bc944edd55ae35f0670ea1b41b2f78e 0.1s done
+#9 exporting manifest list sha256:dd64dd881700f45a1a9e8c06875d0412db6942c9f9c9b7decd89e375eca5b4f8
+#9 exporting manifest list sha256:dd64dd881700f45a1a9e8c06875d0412db6942c9f9c9b7decd89e375eca5b4f8 0.0s done
+#9 naming to docker.io/library/myapp:ctx-dirty done
+#9 unpacking to docker.io/library/myapp:ctx-dirty
+#9 unpacking to docker.io/library/myapp:ctx-dirty 0.9s done
+#9 DONE 6.8s
+WARNING: current commit information was not captured by the build: failed to get git commit: fatal: bad object HEAD
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/7cn6gvc30laphvnsehi8j33kj

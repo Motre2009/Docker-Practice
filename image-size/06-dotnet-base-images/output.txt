@@ -1,0 +1,55 @@
+Tue Dec 22 12:57:39 FLEST 2026
+
+$ docker pull mcr.microsoft.com/dotnet/sdk:8.0
+8.0: Pulling from dotnet/sdk
+Digest: sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+Status: Image is up to date for mcr.microsoft.com/dotnet/sdk:8.0
+mcr.microsoft.com/dotnet/sdk:8.0
+
+$ docker pull mcr.microsoft.com/dotnet/aspnet:8.0
+8.0: Pulling from dotnet/aspnet
+Digest: sha256:dccacae9e0e103b5d3ba5fbe442dd8d3316b990cd8f2ec9be0a0ec9db0c0e520
+Status: Image is up to date for mcr.microsoft.com/dotnet/aspnet:8.0
+mcr.microsoft.com/dotnet/aspnet:8.0
+
+$ docker pull mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+8.0-alpine: Pulling from dotnet/aspnet
+Digest: sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+Status: Image is up to date for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+
+$ docker pull mcr.microsoft.com/dotnet/runtime:8.0-alpine
+8.0-alpine: Pulling from dotnet/runtime
+Digest: sha256:a088dd404d4b1c7f7cad246d665eccfd5c05780a99a237a8643063d72dca2b0f
+Status: Image is up to date for mcr.microsoft.com/dotnet/runtime:8.0-alpine
+mcr.microsoft.com/dotnet/runtime:8.0-alpine
+
+$ docker images | grep mcr.microsoft.com/dotnet
+mcr.microsoft.com/dotnet/aspnet:8.0                                             dccacae9e0e1        322MB           92MB        
+mcr.microsoft.com/dotnet/aspnet:8.0-alpine                                      862a092806ba        160MB         49.7MB        
+mcr.microsoft.com/dotnet/runtime:8.0-alpine                                     a088dd404d4b        124MB         38.2MB        
+mcr.microsoft.com/dotnet/sdk:8.0                                                1b955f179b02       1.24GB          342MB        
+
+$ for img in ...; do docker image inspect --format '{{.Size}} {{len .RootFS.Layers}}' $img; done
+mcr.microsoft.com/dotnet/sdk:8.0                 341636002 bytes, 11 layers
+mcr.microsoft.com/dotnet/aspnet:8.0              92041423 bytes, 6 layers
+mcr.microsoft.com/dotnet/aspnet:8.0-alpine       49682017 bytes, 6 layers
+mcr.microsoft.com/dotnet/runtime:8.0-alpine      38225670 bytes, 5 layers
+
+$ for img in ...; do docker run --rm --entrypoint sh $img -c 'grep PRETTY_NAME /etc/os-release'; done
+mcr.microsoft.com/dotnet/sdk:8.0                 PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+mcr.microsoft.com/dotnet/aspnet:8.0              PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+mcr.microsoft.com/dotnet/aspnet:8.0-alpine       PRETTY_NAME="Alpine Linux v3.24"
+mcr.microsoft.com/dotnet/runtime:8.0-alpine      PRETTY_NAME="Alpine Linux v3.24"
+
+=== Таблиця (DISK USAGE / CONTENT SIZE з docker images) ===
+sdk:8.0            Debian bookworm  1.24GB / 342MB   11 шарів
+aspnet:8.0         Debian bookworm   322MB / 92MB     6 шарів
+aspnet:8.0-alpine  Alpine 3.24       160MB / 49.7MB   6 шарів
+runtime:8.0-alpine Alpine 3.24       124MB / 38.2MB   5 шарів
+
+=== Висновки ===
+Alpine-варіант aspnet менший за Debian удвічі: 160MB проти 322MB (економія 162MB на диску, 42.3MB у стисненому вигляді).
+SDK великий (1.24GB), бо містить компілятор Roslyn, MSBuild, шаблони, NuGet-клієнт, повний рантайм і ASP.NET Core; для запуску він не потрібен.
+Для production Web API оптимальний mcr.microsoft.com/dotnet/aspnet:8.0-alpine (160MB): є ASP.NET Core shared framework.
+runtime:8.0-alpine (124MB) ще менший, але без ASP.NET Core, тому для Web API не підходить; aspnet:8.0 (Debian) — якщо потрібна glibc.

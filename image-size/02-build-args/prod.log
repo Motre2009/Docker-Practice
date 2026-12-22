@@ -1,0 +1,69 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 408B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#2 ...
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:8.0
+#3 DONE 0.6s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:8.0-alpine
+#2 DONE 1.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 105B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/4] FROM mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5
+#6 resolve mcr.microsoft.com/dotnet/sdk:8.0@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 0.1s done
+#6 DONE 0.1s
+
+#7 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244
+#7 resolve mcr.microsoft.com/dotnet/aspnet:8.0-alpine@sha256:862a092806bace0c5219879fdbc42da770ac4975a35499ecadc9ede79a21d244 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 96B done
+#5 DONE 0.0s
+
+#8 [build 2/4] WORKDIR /src
+#8 CACHED
+
+#9 [build 3/4] COPY . .
+#9 CACHED
+
+#10 [build 4/4] RUN dotnet publish -c Release -o /app/publish
+#10 2.826   Determining projects to restore...
+#10 3.851   Restored /src/MyApp.csproj (in 199 ms).
+#10 10.88   MyApp -> /src/bin/Release/net8.0/MyApp.dll
+#10 11.01   MyApp -> /app/publish/
+#10 DONE 11.2s
+
+#11 [stage-1 2/3] WORKDIR /app
+#11 CACHED
+
+#12 [stage-1 3/3] COPY --from=build /app/publish .
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 exporting manifest sha256:4a2e8bcfc13ddbee31f4ae16c7de65ec23e38271b229252733a6050471a3eeef done
+#13 exporting config sha256:241c3deec0b76981a28dbf138a9b05fa476b12b5a2609802372c6d6b6d1e25e6 0.0s done
+#13 exporting attestation manifest sha256:dc15af75ab68e4bda608e9f92b3f8f6bbe562408386a2073ce9b037ec8a7b1f3
+#13 exporting attestation manifest sha256:dc15af75ab68e4bda608e9f92b3f8f6bbe562408386a2073ce9b037ec8a7b1f3 0.1s done
+#13 exporting manifest list sha256:7d58d41a19cbfbd3a474eebef8c1718bf5fcbd1ca6cc504c272c73f2e224b29e 0.1s done
+#13 naming to docker.io/library/myapp:prod
+#13 naming to docker.io/library/myapp:prod 0.0s done
+#13 unpacking to docker.io/library/myapp:prod 0.0s done
+#13 DONE 0.5s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/wyv6fnwq7hpzbhy4nyeof9lub

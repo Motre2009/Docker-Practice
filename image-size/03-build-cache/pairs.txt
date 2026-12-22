@@ -1,0 +1,6 @@
+before run1 rc=0 14740ms cached_restore=1 
+after  run1 rc=0 8134ms
+before run2 rc=0 11687ms cached_restore=1 
+after  run2 rc=0 7715ms
+before run3 rc=0 12361ms cached_restore=1 
+after  run3 rc=0 9021ms
