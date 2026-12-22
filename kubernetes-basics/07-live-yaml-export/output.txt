@@ -1,0 +1,26 @@
+Tue Dec 22 20:14:30 FLEST 2026
+$ kubectl apply -f ../03-declarative-redis-pod/redis-pod.yaml
+pod/redis-cache created
+
+$ kubectl wait --for=condition=Ready pod/redis-cache --timeout=120s
+pod/redis-cache condition met
+
+$ kubectl get pod redis-cache -o yaml > live-redis-pod.yaml
+130 live-redis-pod.yaml
+
+$ kubectl get pod redis-cache -o yaml | grep -E "^(  (uid|resourceVersion|creationTimestamp|generateName|managedFields|ownerReferences|selfLink)|  nodeName|  podIP|  hostIP|  phase|  qosClass|  startTime|    (containerID|imageID|image|started|restartCount))"
+7:  creationTimestamp: "2026-12-22T18:14:54Z"
+13:  resourceVersion: "1388"
+14:  uid: d1c59cef-faac-4c3f-9ef5-f4a9b0cc038d
+18:    imagePullPolicy: IfNotPresent
+32:  nodeName: minikube
+98:    image: docker.io/library/redis:7
+99:    imageID: docker.io/library/redis@sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669
+104:    restartCount: 0
+105:    started: true
+120:  hostIP: 192.168.49.2
+124:  phase: Running
+125:  podIP: 10.244.0.18
+126:  podIPs:
+128:  qosClass: BestEffort
+130:  startTime: "2026-12-22T18:14:54Z"

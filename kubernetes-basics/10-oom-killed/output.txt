@@ -1,0 +1,64 @@
+Tue Dec 22 20:15:40 FLEST 2026
+$ kubectl apply -f oom-practice-pod.yaml
+pod/oom-practice created
+
+# waiting up to 90s
+phase=Pending waiting=ErrImagePull
+
+$ kubectl get pod oom-practice
+NAME           READY   STATUS         RESTARTS   AGE
+oom-practice   0/1     ErrImagePull   0          4s
+
+
+$ kubectl get pod oom-practice
+NAME           READY   STATUS         RESTARTS   AGE
+oom-practice   0/1     ErrImagePull   0          14s
+
+$ kubectl describe pod oom-practice | sed -n "/^Events:/,\$p"
+Events:
+  Type     Reason     Age        From               Message
+  ----     ------     ----       ----               -------
+  Normal   Scheduled  <invalid>  default-scheduler  Successfully assigned default/oom-practice to minikube
+  Normal   Pulling    <invalid>  kubelet            Pulling image "polonel/stress:latest"
+  Warning  Failed     <invalid>  kubelet            Failed to pull image "polonel/stress:latest": failed to pull and unpack image "docker.io/polonel/stress:latest": failed to resolve reference "docker.io/polonel/stress:latest": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     <invalid>  kubelet            Error: ErrImagePull
+  Normal   BackOff    <invalid>  kubelet            Back-off pulling image "polonel/stress:latest"
+  Warning  Failed     <invalid>  kubelet            Error: ImagePullBackOff
+
+# polonel/stress недоступний (pull access denied), замінено на polinux/stress:latest
+$ kubectl delete pod oom-practice --wait=true
+pod "oom-practice" deleted from default namespace
+
+$ kubectl apply -f oom-practice-pod.yaml
+pod/oom-practice created
+
+# waiting up to 90s
+phase=Failed waiting=
+
+$ kubectl get pod oom-practice
+NAME           READY   STATUS      RESTARTS   AGE
+oom-practice   0/1     OOMKilled   0          10s
+
+$ kubectl describe pod oom-practice > oom-describe.txt
+
+$ sed -n "/^State:/,/^Ready:/p;/^Last State:/,/^Ready:/p;/^Events:/,\$p" oom-describe.txt
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Tue, 22 Dec 2026 20:16:52 +0200
+      Finished:     Tue, 22 Dec 2026 20:16:53 +0200
+    Ready:          False
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  19s   default-scheduler  Successfully assigned default/oom-practice to minikube
+  Normal  Pulling    18s   kubelet            Pulling image "polinux/stress:latest"
+  Normal  Pulled     13s   kubelet            Successfully pulled image "polinux/stress:latest" in 4.588s (4.588s including waiting). Image size: 4041495 bytes.
+  Normal  Created    13s   kubelet            Container created
+  Normal  Started    13s   kubelet            Container started
+
+$ kubectl get pod oom-practice -o jsonpath="{.status.containerStatuses[0].state.terminated.reason} exitCode={.status.containerStatuses[0].state.terminated.exitCode}"; echo
+OOMKilled exitCode=137
+
+$ kubectl get pod oom-practice -o jsonpath="{.status.message}"; echo
+

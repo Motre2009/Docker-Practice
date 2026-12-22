@@ -1,0 +1,58 @@
+Tue Dec 22 20:12:42 FLEST 2026
+$ kubectl create namespace development
+namespace/development created
+
+$ kubectl create namespace production
+namespace/production created
+
+$ kubectl run api --image=nginx:1.25 -n development
+pod/api created
+
+$ kubectl run api --image=nginx:1.25 -n production
+pod/api created
+
+$ kubectl wait --for=condition=Ready pod/api -n development --timeout=120s
+pod/api condition met
+
+$ kubectl wait --for=condition=Ready pod/api -n production --timeout=120s
+pod/api condition met
+
+$ kubectl get pods -n development
+NAME   READY   STATUS    RESTARTS   AGE
+api    1/1     Running   0          5s
+
+$ kubectl get pods -n production
+NAME   READY   STATUS    RESTARTS   AGE
+api    1/1     Running   0          5s
+
+$ kubectl get pods -A
+NAMESPACE     NAME                                READY   STATUS    RESTARTS   AGE
+default       apache-web                          1/1     Running   0          2m3s
+deployments   nginx-deployment-6946987795-wkg6q   1/1     Running   0          99s
+deployments   nginx-deployment-6946987795-zkpqm   1/1     Running   0          99s
+development   api                                 1/1     Running   0          5s
+kube-system   coredns-559f6c778d-vwwj6            1/1     Running   0          11m
+kube-system   etcd-minikube                       1/1     Running   0          11m
+kube-system   kindnet-54t66                       1/1     Running   0          11m
+kube-system   kube-apiserver-minikube             1/1     Running   0          11m
+kube-system   kube-controller-manager-minikube    1/1     Running   0          11m
+kube-system   kube-proxy-mm58w                    1/1     Running   0          11m
+kube-system   kube-scheduler-minikube             1/1     Running   0          11m
+kube-system   storage-provisioner                 1/1     Running   0          11m
+production    api                                 1/1     Running   0          5s
+
+$ kubectl get pods --all-namespaces -o wide
+NAMESPACE     NAME                                READY   STATUS    RESTARTS   AGE    IP             NODE       NOMINATED NODE   READINESS GATES
+default       apache-web                          1/1     Running   0          2m3s   10.244.0.3     minikube   <none>           <none>
+deployments   nginx-deployment-6946987795-wkg6q   1/1     Running   0          99s    10.244.0.5     minikube   <none>           <none>
+deployments   nginx-deployment-6946987795-zkpqm   1/1     Running   0          99s    10.244.0.6     minikube   <none>           <none>
+development   api                                 1/1     Running   0          5s     10.244.0.11    minikube   <none>           <none>
+kube-system   coredns-559f6c778d-vwwj6            1/1     Running   0          11m    10.244.0.2     minikube   <none>           <none>
+kube-system   etcd-minikube                       1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   kindnet-54t66                       1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   kube-apiserver-minikube             1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   kube-controller-manager-minikube    1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   kube-proxy-mm58w                    1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   kube-scheduler-minikube             1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+kube-system   storage-provisioner                 1/1     Running   0          11m    192.168.49.2   minikube   <none>           <none>
+production    api                                 1/1     Running   0          5s     10.244.0.12    minikube   <none>           <none>

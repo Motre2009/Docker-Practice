@@ -1,0 +1,49 @@
+Логічна ізоляція через Namespaces
+
+П: Яка команда дозволяє це зробити?
+В: Глобальний список дає `kubectl get pods --all-namespaces` (або коротко `-A`); у мене він показав обидва Pod'и `api` в статусі Running — один у `development`, другий у `production`.
+
+Перевірка DNS та виконання команд через kubectl exec
+
+П: Яку IP-адресу повернув nslookup для імені kubernetes.default? Що це за адреса та якому компоненту вона належить?
+В: Команда `nslookup kubernetes.default` у busybox повернула NXDOMAIN, бо busybox не додає search-домени; за повним ім'ям `kubernetes.default.svc.cluster.local` вона повернула 10.96.0.1. Це ClusterIP сервісу `kubernetes` у просторі назв `default`, який вказує на API-сервер (kube-apiserver, порт 443).
+
+П: Як підключитися до оболонки (shell) цього Pod'у в інтерактивному режимі (TTY)?
+В: Виконати `kubectl exec -it dns-tools -- sh` (у Git Bash за потреби `winpty kubectl exec -it dns-tools -- sh`); я її не запускав, лише записав.
+
+Діагностика помилок та аналіз подій (Events)
+
+П: Який статус отримав Pod broken-pod через кілька хвилин після створення?
+В: Pod у фазі Pending, контейнер не запустився: спочатку статус `ErrImagePull`, приблизно через 50 секунд — `ImagePullBackOff` (0/1 READY).
+
+П: Знайдіть у виводі kubectl describe секцію Events. Які події (Events) вказують на конкретну помилку та що саме пішло не так?
+В: Помилку показують `Warning Failed` з текстом `Failed to pull image "nginx:nonexistent-tag" ... docker.io/library/nginx:nonexistent-tag: not found` та `Warning Failed` з `Error: ErrImagePull`, а також `BackOff` / `Error: ImagePullBackOff`. Тегу `nonexistent-tag` не існує в Docker Hub, тому kubelet не може завантажити образ.
+
+Експорт живої конфігурації та автозгенеровані поля
+
+П: Знайдіть у згенерованому YAML-файлі щонайменше три поля, які ви не описували вручну (наприклад, metadata.uid, spec.nodeName, status.podIP або metadata.resourceVersion). За що відповідає кожне з цих полів та яке їхнє призначення з точки зору Kubernetes?
+В: `metadata.uid` — унікальний ID об'єкта, який API-сервер видає на весь час його життя для однозначної ідентифікації; `metadata.resourceVersion` — версія об'єкта в etcd для оптимістичного блокування під час оновлень; `spec.nodeName` — вузол, на який планувальник призначив Pod (`minikube`); `status.podIP` — IP-адреса Pod'у, видана мережевим плагіном (у мене 10.244.0.18). Також додалися `metadata.creationTimestamp`, `status.hostIP`, `status.phase`, `status.startTime`, `status.containerStatuses[].imageID`, `imagePullPolicy` та `status.qosClass`.
+
+Анатомія kubeconfig та криптографічний доступ
+
+П: Знайдіть у секції clusters або users посилання на сертифікати (наприклад, certificate-authority або client-certificate). Навіщо вони потрібні?
+В: У `clusters` є `certificate-authority: C:\Users\admin\.minikube\ca.crt` — це CA-сертифікат, яким kubectl перевіряє справжність TLS-сертифіката API-сервера; у `users` є `client-certificate` і `client-key` — клієнтський сертифікат і ключ для mTLS, щоб API-сервер автентифікував kubectl.
+
+П: Чому Kubernetes використовує сертифікати (mTLS) та токени для взаємодії з API, а не традиційні пари логін/пароль? Які переваги це надає для розподіленої системи з точки зору безпеки та автоматизації?
+В: Сертифікати й токени не передають пароль мережею, дають кожному користувачу чи сервісу окрему криптографічну ідентичність із потрібними правами RBAC, легко ротуються та відкликаються. Це зручно для автоматизації: ServiceAccount-токени, kubeconfig для CI/CD і компонентів кластера видаються й оновлюються без ручного логіну.
+
+Спільний мережевий простір у багатоконтейнерному Pod'і
+
+П: Чому контейнер helper-tools (Busybox) зміг успішно звернутися до Nginx через localhost:80, якщо це абсолютно різні, ізольовані контейнери з різними образами?
+В: Бо всі контейнери одного Pod'у працюють в одному network namespace і мають спільний loopback-інтерфейс, тому `localhost:80` усередині Pod'у — це та сама мережа, де слухає Nginx; `wget -O- http://localhost:80` повернув сторінку "Welcome to nginx!".
+
+П: Яка концепція побудови мережі в Kubernetes (Network Namespace / Pod Network) забезпечує таку поведінку?
+В: Це концепція Pod Network: Pod отримує одну IP-адресу й один network namespace, який спільно використовують його контейнери (у minikube це забезпечує плагін kindnet). Контейнери в Pod'і спілкуються через localhost, а зовні Pod виглядає як один хост зі своїм IP.
+
+Ліміти ресурсів та падіння через OOMKilled
+
+П: Чому перевищення ліміту CPU призводить лише до уповільнення обчислень (throttling), тоді як перевищення ліміту пам'яті (limits.memory) миттєво вбиває процес?
+В: CPU — це подільний ресурс: cgroup просто призупиняє процес до наступного періоду квоти (CFS throttling), і він працює далі, лише повільніше. Пам'ять не можна "віддати назад" так само швидко, тому при виході за ліміт ядро Linux вмикає OOM killer і вбиває процес у cgroup.
+
+П: Що означає Exit Code 137?
+В: Це 128 + 9, тобто процес завершено сигналом SIGKILL; у моєму Pod'і `oom-practice` контейнер отримав `Reason: OOMKilled` та `Exit Code: 137`, бо `stress` намагався виділити 150M при ліміті 50Mi. Образ `polonel/stress` був недоступний (pull access denied), тому я замінив його на `polinux/stress:latest`.

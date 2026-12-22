@@ -1,0 +1,48 @@
+Tue Dec 22 20:10:43 FLEST 2026
+$ kubectl run apache-web --image=httpd:2.4
+pod/apache-web created
+
+$ kubectl wait --for=condition=Ready pod/apache-web --timeout=120s
+pod/apache-web condition met
+
+$ kubectl get pods -l run=apache-web
+NAME         READY   STATUS    RESTARTS   AGE
+apache-web   1/1     Running   0          26s
+
+$ kubectl get pod apache-web
+NAME         READY   STATUS    RESTARTS   AGE
+apache-web   1/1     Running   0          26s
+$ kubectl port-forward pod/apache-web 8088:80 > port-forward.log 2>&1 &
+$ cat port-forward.log
+Forwarding from 127.0.0.1:8088 -> 80
+Forwarding from [::1]:8088 -> 80
+Handling connection for 8088
+
+$ curl -s -i http://localhost:8088
+HTTP/1.1 200 OK
+Date: Tue, 22 Dec 2026 18:12:25 GMT
+Server: Apache/2.4.72 (Unix)
+Last-Modified: Sun, 06 Dec 2026 21:25:29 GMT
+ETag: "bf-661fdbf938440"
+Accept-Ranges: bytes
+Content-Length: 191
+Content-Type: text/html
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<title>It works! Apache httpd</title>
+</head>
+<body>
+<p>It works!</p>
+</body>
+</html>
+
+
+$ kubectl logs apache-web
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 10.244.0.3. Set the 'ServerName' directive globally to suppress this message
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 10.244.0.3. Set the 'ServerName' directive globally to suppress this message
+[Tue Dec 22 18:11:34.132392 2026] [mpm_event:notice] [pid 1:tid 1] AH00489: Apache/2.4.72 (Unix) configured -- resuming normal operations
+[Tue Dec 22 18:11:34.132767 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'httpd -D FOREGROUND'
+127.0.0.1 - - [22/Dec/2026:18:12:16 +0000] "GET / HTTP/1.1" 200 191
+127.0.0.1 - - [22/Dec/2026:18:12:25 +0000] "GET / HTTP/1.1" 200 191

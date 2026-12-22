@@ -1,0 +1,69 @@
+Name:             oom-practice
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             minikube/192.168.49.2
+Start Time:       Tue, 22 Dec 2026 20:16:46 +0200
+Labels:           <none>
+Annotations:      <none>
+Status:           Failed
+IP:               10.244.0.31
+IPs:
+  IP:  10.244.0.31
+Containers:
+  memory-hog:
+    Container ID:  containerd://dd2eae84fd33fae27706c734898736c1dd7132d262e146f78a6be09f982e8d47
+    Image:         polinux/stress:latest
+    Image ID:      docker.io/polinux/stress@sha256:b6144f84f9c15dac80deb48d3a646b55c7043ab1d83ea0a697c09097aaad21aa
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      stress
+      --vm
+      1
+      --vm-bytes
+      150M
+      --timeout
+      15s
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Tue, 22 Dec 2026 20:16:52 +0200
+      Finished:     Tue, 22 Dec 2026 20:16:53 +0200
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     200m
+      memory:  50Mi
+    Requests:
+      cpu:        100m
+      memory:     25Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-k78r9 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-k78r9:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  19s   default-scheduler  Successfully assigned default/oom-practice to minikube
+  Normal  Pulling    18s   kubelet            Pulling image "polinux/stress:latest"
+  Normal  Pulled     13s   kubelet            Successfully pulled image "polinux/stress:latest" in 4.588s (4.588s including waiting). Image size: 4041495 bytes.
+  Normal  Created    13s   kubelet            Container created
+  Normal  Started    13s   kubelet            Container started

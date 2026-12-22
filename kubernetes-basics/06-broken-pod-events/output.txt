@@ -1,0 +1,34 @@
+Tue Dec 22 20:13:30 FLEST 2026
+$ kubectl run broken-pod --image=nginx:nonexistent-tag
+pod/broken-pod created
+
+# очікування появи помилкового стану (до 90 с)
+waiting reason: ErrImagePull
+
+$ kubectl get pod broken-pod
+NAME         READY   STATUS         RESTARTS   AGE
+broken-pod   0/1     ErrImagePull   0          35s
+
+$ kubectl get pods
+NAME         READY   STATUS         RESTARTS   AGE
+apache-web   1/1     Running        0          3m22s
+broken-pod   0/1     ErrImagePull   0          35s
+dns-tools    1/1     Running        0          75s
+
+$ sleep 10; kubectl get pod broken-pod
+NAME         READY   STATUS             RESTARTS   AGE
+broken-pod   0/1     ImagePullBackOff   0          50s
+
+$ kubectl describe pod broken-pod > broken-pod-describe.txt
+
+$ kubectl describe pod broken-pod | sed -n "/^Status:/p;/^Events:/,\$p"
+Status:           Pending
+Events:
+  Type     Reason     Age                            From               Message
+  ----     ------     ----                           ----               -------
+  Normal   Scheduled  27s                            default-scheduler  Successfully assigned default/broken-pod to minikube
+  Normal   BackOff    <invalid>                      kubelet            Back-off pulling image "nginx:nonexistent-tag"
+  Warning  Failed     <invalid>                      kubelet            Error: ImagePullBackOff
+  Normal   Pulling    <invalid> (x2 over 26s)        kubelet            Pulling image "nginx:nonexistent-tag"
+  Warning  Failed     <invalid> (x2 over <invalid>)  kubelet            Failed to pull image "nginx:nonexistent-tag": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:nonexistent-tag": failed to resolve reference "docker.io/library/nginx:nonexistent-tag": docker.io/library/nginx:nonexistent-tag: not found
+  Warning  Failed     <invalid> (x2 over <invalid>)  kubelet            Error: ErrImagePull

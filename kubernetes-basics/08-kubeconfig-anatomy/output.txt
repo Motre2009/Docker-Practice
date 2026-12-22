@@ -1,0 +1,40 @@
+Tue Dec 22 20:14:59 FLEST 2026
+$ kubectl config view
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority: C:\Users\admin\.minikube\ca.crt
+    extensions:
+    - extension:
+        last-update: Tue, 22 Dec 2026 20:01:37 EET
+        provider: minikube.sigs.k8s.io
+        version: v1.39.0
+      name: cluster_info
+    server: https://127.0.0.1:55937
+  name: minikube
+contexts:
+- context:
+    cluster: minikube
+    extensions:
+    - extension:
+        last-update: Tue, 22 Dec 2026 20:01:37 EET
+        provider: minikube.sigs.k8s.io
+        version: v1.39.0
+      name: context_info
+    namespace: default
+    user: minikube
+  name: minikube
+current-context: minikube
+kind: Config
+users:
+- name: minikube
+  user:
+    client-certificate: C:\Users\admin\.minikube\profiles\minikube\client.crt
+    client-key: C:\Users\admin\.minikube\profiles\minikube\client.key
+
+$ kubectl config current-context
+minikube
+
+$ kubectl config get-contexts
+CURRENT   NAME       CLUSTER    AUTHINFO   NAMESPACE
+*         minikube   minikube   minikube   default
