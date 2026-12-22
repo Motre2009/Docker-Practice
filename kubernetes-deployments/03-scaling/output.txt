@@ -1,0 +1,40 @@
+Tue Dec 22 20:12:23 FLEST 2026
+$ kubectl get deployment nginx-deployment -n deployments
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   3/3     3            3           77s
+$ kubectl scale deployment nginx-deployment -n deployments --replicas=5
+deployment.apps/nginx-deployment scaled
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=60s
+Waiting for deployment "nginx-deployment" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "nginx-deployment" rollout to finish: 4 of 5 updated replicas are available...
+deployment "nginx-deployment" successfully rolled out
+$ kubectl get pods -n deployments -l app=nginx -o wide
+NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6946987795-4lgzb   1/1     Running   0          2s    10.244.0.10   minikube   <none>           <none>
+nginx-deployment-6946987795-dsdh6   1/1     Running   0          18s   10.244.0.7    minikube   <none>           <none>
+nginx-deployment-6946987795-sbsnj   1/1     Running   0          2s    10.244.0.9    minikube   <none>           <none>
+nginx-deployment-6946987795-wkg6q   1/1     Running   0          78s   10.244.0.5    minikube   <none>           <none>
+nginx-deployment-6946987795-zkpqm   1/1     Running   0          78s   10.244.0.6    minikube   <none>           <none>
+$ sed -i "s/replicas: 3/replicas: 2/" 03-scaling/nginx-deployment.yaml
+$ grep "replicas:" 03-scaling/nginx-deployment.yaml
+  replicas: 2
+$ kubectl apply -f 03-scaling/nginx-deployment.yaml -n deployments
+deployment.apps/nginx-deployment configured
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=60s
+deployment "nginx-deployment" successfully rolled out
+$ kubectl get pods -n deployments -l app=nginx -o wide
+NAME                                READY   STATUS        RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6946987795-4lgzb   1/1     Terminating   0          2s    10.244.0.10   minikube   <none>           <none>
+nginx-deployment-6946987795-dsdh6   1/1     Terminating   0          18s   10.244.0.7    minikube   <none>           <none>
+nginx-deployment-6946987795-sbsnj   1/1     Terminating   0          2s    10.244.0.9    minikube   <none>           <none>
+nginx-deployment-6946987795-wkg6q   1/1     Running       0          78s   10.244.0.5    minikube   <none>           <none>
+nginx-deployment-6946987795-zkpqm   1/1     Running       0          78s   10.244.0.6    minikube   <none>           <none>
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="replicas={.spec.replicas} ready={.status.readyReplicas} available={.status.availableReplicas}"; echo
+replicas=2 ready=2 available=2
+$ kubectl get events -n deployments --sort-by=.metadata.creationTimestamp | grep -E "ScalingReplicaSet|SuccessfulDelete" | tail -n 8
+80s         Normal   ScalingReplicaSet   deployment/nginx-deployment              Scaled up replica set nginx-deployment-6946987795 from 0 to 3
+3s          Normal   ScalingReplicaSet   deployment/nginx-deployment              Scaled up replica set nginx-deployment-6946987795 from 3 to 5
+1s          Normal   SuccessfulDelete    replicaset/nginx-deployment-6946987795   Deleted pod: nginx-deployment-6946987795-sbsnj
+1s          Normal   SuccessfulDelete    replicaset/nginx-deployment-6946987795   Deleted pod: nginx-deployment-6946987795-4lgzb
+1s          Normal   SuccessfulDelete    replicaset/nginx-deployment-6946987795   Deleted pod: nginx-deployment-6946987795-dsdh6
+1s          Normal   ScalingReplicaSet   deployment/nginx-deployment              Scaled down replica set nginx-deployment-6946987795 from 5 to 2

@@ -1,0 +1,58 @@
+Tue Dec 22 20:14:29 FLEST 2026
+$ kubectl rollout history deployment/nginx-deployment -n deployments
+deployment.apps/nginx-deployment 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+$ kubectl set image deployment/nginx-deployment nginx=nginx:broken-version -n deployments
+deployment.apps/nginx-deployment image updated
+$ timeout 20s kubectl rollout status deployment/nginx-deployment -n deployments --timeout=15s
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+rollout_status_exit_code=1
+$ # очікування появи Pod-у з nginx:broken-version у стані ImagePullBackOff (до 30 с)
+broken_pod_waiting_reason=ImagePullBackOff
+wait_ms_to_ImagePullBackOff=3721
+$ kubectl get pods -n deployments -l app=nginx -o wide --show-labels
+NAME                                READY   STATUS             RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+nginx-deployment-5fc4675465-wzzch   0/1     ImagePullBackOff   0          20s    10.244.0.17   minikube   <none>           <none>            app=nginx,pod-template-hash=5fc4675465
+nginx-deployment-69858744c4-92szg   1/1     Running            0          112s   10.244.0.14   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+nginx-deployment-69858744c4-nhmt9   1/1     Running            0          45s    10.244.0.16   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="observedGeneration={.status.observedGeneration} generation={.metadata.generation} replicas={.spec.replicas} updated={.status.updatedReplicas} ready={.status.readyReplicas} available={.status.availableReplicas} unavailable={.status.unavailableReplicas}"; echo
+observedGeneration=5 generation=5 replicas=2 updated=1 ready=2 available=2 unavailable=1
+$ kubectl get replicasets -n deployments -l app=nginx
+NAME                          DESIRED   CURRENT   READY   AGE
+nginx-deployment-5fc4675465   1         1         0       21s
+nginx-deployment-6946987795   0         0         0       3m43s
+nginx-deployment-69858744c4   2         2         2       113s
+$ kubectl get events -n deployments --sort-by=.metadata.creationTimestamp | grep -E "Pulling|Failed|BackOff|ScalingReplicaSet" | tail -n 10
+112s        Normal    Pulling             pod/nginx-deployment-69858744c4-92szg    Pulling image "nginx:1.26"
+46s         Normal    ScalingReplicaSet   deployment/nginx-deployment              Scaled up replica set nginx-deployment-69858744c4 from 1 to 2
+46s         Normal    ScalingReplicaSet   deployment/nginx-deployment              Scaled down replica set nginx-deployment-6946987795 from 2 to 1
+43s         Normal    ScalingReplicaSet   deployment/nginx-deployment              Scaled down replica set nginx-deployment-6946987795 from 1 to 0
+21s         Normal    ScalingReplicaSet   deployment/nginx-deployment              Scaled up replica set nginx-deployment-5fc4675465 from 0 to 1
+2s          Normal    Pulling             pod/nginx-deployment-5fc4675465-wzzch    Pulling image "nginx:broken-version"
+1s          Warning   Failed              pod/nginx-deployment-5fc4675465-wzzch    Failed to pull image "nginx:broken-version": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:broken-version": failed to resolve reference "docker.io/library/nginx:broken-version": docker.io/library/nginx:broken-version: not found
+19s         Warning   Failed              pod/nginx-deployment-5fc4675465-wzzch    Error: ImagePullBackOff
+1s          Warning   Failed              pod/nginx-deployment-5fc4675465-wzzch    Error: ErrImagePull
+19s         Normal    BackOff             pod/nginx-deployment-5fc4675465-wzzch    Back-off pulling image "nginx:broken-version"
+$ kubectl rollout undo deployment/nginx-deployment -n deployments
+deployment.apps/nginx-deployment rolled back
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=90s
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-deployment" successfully rolled out
+$ kubectl get pods -n deployments -l app=nginx -o wide --show-labels
+NAME                                READY   STATUS        RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+nginx-deployment-5fc4675465-wzzch   0/1     Terminating   0          22s    10.244.0.17   minikube   <none>           <none>            app=nginx,pod-template-hash=5fc4675465
+nginx-deployment-69858744c4-92szg   1/1     Running       0          114s   10.244.0.14   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+nginx-deployment-69858744c4-nhmt9   1/1     Running       0          47s    10.244.0.16   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+$ kubectl rollout history deployment/nginx-deployment -n deployments
+deployment.apps/nginx-deployment 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="image={.spec.template.spec.containers[0].image} replicas={.spec.replicas} ready={.status.readyReplicas} available={.status.availableReplicas}"; echo
+image=nginx:1.26 replicas=2 ready=2 available=2

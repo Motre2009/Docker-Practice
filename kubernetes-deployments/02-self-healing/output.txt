@@ -1,0 +1,42 @@
+Tue Dec 22 20:12:08 FLEST 2026
+$ kubectl get pods -n deployments -l app=nginx -o wide
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6946987795-2rm9r   1/1     Running   0          60s   10.244.0.4   minikube   <none>           <none>
+nginx-deployment-6946987795-wkg6q   1/1     Running   0          60s   10.244.0.5   minikube   <none>           <none>
+nginx-deployment-6946987795-zkpqm   1/1     Running   0          60s   10.244.0.6   minikube   <none>           <none>
+$ OLD_POD=$(kubectl get pods -n deployments -l app=nginx -o jsonpath="{range .items[*]}{.metadata.name}{\"\n\"}{end}" | head -n 1); echo "$OLD_POD"
+nginx-deployment-6946987795-2rm9r
+$ date +%s%3N   # початок видалення
+1797963128699
+$ kubectl delete pod nginx-deployment-6946987795-2rm9r -n deployments --wait=true
+pod "nginx-deployment-6946987795-2rm9r" deleted from deployments namespace
+$ kubectl get pods -n deployments -l app=nginx -o wide   # одразу після delete
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6946987795-dsdh6   1/1     Running   0          2s    10.244.0.7   minikube   <none>           <none>
+nginx-deployment-6946987795-wkg6q   1/1     Running   0          62s   10.244.0.5   minikube   <none>           <none>
+nginx-deployment-6946987795-zkpqm   1/1     Running   0          62s   10.244.0.6   minikube   <none>           <none>
+$ # опитування Pod-ів кожні ~0.1 с до появи нового Running/Ready Pod-у
+NEW_POD=nginx-deployment-6946987795-dsdh6
+elapsed_to_new_pod_created_ms=1924
+elapsed_to_new_pod_ready_ms=2244
+elapsed_after_delete_returned_to_ready_ms=920
+$ kubectl get pods -n deployments -l app=nginx -o wide --show-labels
+NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES   LABELS
+nginx-deployment-6946987795-dsdh6   1/1     Running   0          2s    10.244.0.7   minikube   <none>           <none>            app=nginx,pod-template-hash=6946987795
+nginx-deployment-6946987795-wkg6q   1/1     Running   0          62s   10.244.0.5   minikube   <none>           <none>            app=nginx,pod-template-hash=6946987795
+nginx-deployment-6946987795-zkpqm   1/1     Running   0          62s   10.244.0.6   minikube   <none>           <none>            app=nginx,pod-template-hash=6946987795
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=30s
+deployment "nginx-deployment" successfully rolled out
+$ kubectl get events -n deployments --sort-by=.metadata.creationTimestamp | tail -n 12
+25s         Normal   Pulled              pod/nginx-deployment-6946987795-wkg6q    Successfully pulled image "nginx:1.25" in 960ms (36.377s including waiting). Image size: 71005258 bytes.
+25s         Normal   Created             pod/nginx-deployment-6946987795-wkg6q    Container created
+25s         Normal   Started             pod/nginx-deployment-6946987795-wkg6q    Container started
+24s         Normal   Created             pod/nginx-deployment-6946987795-zkpqm    Container created
+24s         Normal   Pulled              pod/nginx-deployment-6946987795-zkpqm    Successfully pulled image "nginx:1.25" in 890ms (37.055s including waiting). Image size: 71005258 bytes.
+24s         Normal   Started             pod/nginx-deployment-6946987795-zkpqm    Container started
+3s          Normal   SuccessfulCreate    replicaset/nginx-deployment-6946987795   Created pod: nginx-deployment-6946987795-dsdh6
+3s          Normal   Killing             pod/nginx-deployment-6946987795-2rm9r    Stopping container nginx
+2s          Normal   Started             pod/nginx-deployment-6946987795-dsdh6    Container started
+2s          Normal   Created             pod/nginx-deployment-6946987795-dsdh6    Container created
+2s          Normal   Pulled              pod/nginx-deployment-6946987795-dsdh6    Container image "nginx:1.25" already present on machine and can be accessed by the pod
+3s          Normal   Scheduled           pod/nginx-deployment-6946987795-dsdh6    Successfully assigned deployments/nginx-deployment-6946987795-dsdh6 to minikube

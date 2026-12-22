@@ -1,0 +1,142 @@
+Tue Dec 22 20:18:45 FLEST 2026
+$ kubectl apply -f 10-loadbalancer-service/web-deployment.yaml -n deployments
+deployment.apps/web-app created
+$ kubectl rollout status deployment/web-app -n deployments --timeout=120s
+Waiting for deployment "web-app" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "web-app" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web-app" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "web-app" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web-app" successfully rolled out
+$ kubectl apply -f 10-loadbalancer-service/web-loadbalancer.yaml -n deployments
+service/web-loadbalancer created
+$ kubectl get deployment web-app -n deployments
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+web-app   3/3     3            3           5s
+$ kubectl get pods -n deployments -l app=web -o wide
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+web-app-5dd8cd7b9c-c7bc4   1/1     Running   0          5s    10.244.0.58   minikube   <none>           <none>
+web-app-5dd8cd7b9c-nnwxf   1/1     Running   0          5s    10.244.0.59   minikube   <none>           <none>
+web-app-5dd8cd7b9c-zfqhb   1/1     Running   0          5s    10.244.0.57   minikube   <none>           <none>
+$ kubectl get service web-loadbalancer -n deployments -o wide
+NAME               TYPE           CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+web-loadbalancer   LoadBalancer   10.104.103.224   <pending>     80:31602/TCP   1s    app=web
+$ kubectl get endpoints web-loadbalancer -n deployments
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME               ENDPOINTS                                      AGE
+web-loadbalancer   10.244.0.57:80,10.244.0.58:80,10.244.0.59:80   2s
+$ kubectl get service web-loadbalancer -n deployments -o jsonpath="type={.spec.type} clusterIP={.spec.clusterIP} externalIP={.status.loadBalancer.ingress} port={.spec.ports[0].port} targetPort={.spec.ports[0].targetPort}"; echo
+type=LoadBalancer clusterIP=10.104.103.224 externalIP= port=80 targetPort=80
+$ timeout 180s minikube service web-loadbalancer -n deployments --url &   # тунел Minikube у фоні
+http://127.0.0.1:56702
+$ kubectl get service web-loadbalancer -n deployments -o wide
+NAME               TYPE           CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+web-loadbalancer   LoadBalancer   10.104.103.224   <pending>     80:31602/TCP   104s   app=web
+$ kubectl get service web-loadbalancer -n deployments -o jsonpath="type={.spec.type} clusterIP={.spec.clusterIP} externalIP={.status.loadBalancer.ingress} port={.spec.ports[0].port} nodePort={.spec.ports[0].nodePort}"; echo
+type=LoadBalancer clusterIP=10.104.103.224 externalIP= port=80 nodePort=31602
+service_before=1bbd2473-4792-49ef-af5e-359114d79a17|10.104.103.224|31602
+$ # унікальна відповідь у кожному з трьох Pod-ів
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-c7bc4 -- sh -c "echo 'Response from web-app-5dd8cd7b9c-c7bc4' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-c7bc4 -- cat /usr/share/nginx/html/index.html
+cat: 'C:/Program Files/Git/usr/share/nginx/html/index.html': No such file or directory
+command terminated with exit code 1
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-nnwxf -- sh -c "echo 'Response from web-app-5dd8cd7b9c-nnwxf' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-nnwxf -- cat /usr/share/nginx/html/index.html
+cat: 'C:/Program Files/Git/usr/share/nginx/html/index.html': No such file or directory
+command terminated with exit code 1
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-zfqhb -- sh -c "echo 'Response from web-app-5dd8cd7b9c-zfqhb' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-zfqhb -- cat /usr/share/nginx/html/index.html
+cat: 'C:/Program Files/Git/usr/share/nginx/html/index.html': No such file or directory
+command terminated with exit code 1
+$ kubectl get endpoints web-loadbalancer -n deployments
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME               ENDPOINTS                                      AGE
+web-loadbalancer   10.244.0.57:80,10.244.0.58:80,10.244.0.59:80   107s
+$ for i in $(seq 1 30); do curl -sS -m 5 "$URL"; done | sort | uniq -c
+     11 Response from web-app-5dd8cd7b9c-c7bc4
+      9 Response from web-app-5dd8cd7b9c-nnwxf
+     10 Response from web-app-5dd8cd7b9c-zfqhb
+$ # видалення одного Pod-у під безперервним навантаженням через тунель
+deleted_pod=web-app-5dd8cd7b9c-c7bc4 ip=10.244.0.58
+$ kubectl delete pod web-app-5dd8cd7b9c-c7bc4 -n deployments --wait=true
+pod "web-app-5dd8cd7b9c-c7bc4" deleted from deployments namespace
+$ kubectl rollout status deployment/web-app -n deployments --timeout=90s
+Waiting for deployment "web-app" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web-app" successfully rolled out
+$ # підсумок безперервних запитів під час видалення Pod-у
+total_requests=10
+http_status_counts:
+10 200
+response_counts:
+4 Response from web-app-5dd8cd7b9c-zfqhb
+4 Response from web-app-5dd8cd7b9c-nnwxf
+1 other_response
+1 Response from web-app-5dd8cd7b9c-c7bc4
+$ kubectl get pods -n deployments -l app=web -o wide
+NAME                       READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+web-app-5dd8cd7b9c-dzgwd   1/1     Running   0          8s     10.244.0.60   minikube   <none>           <none>
+web-app-5dd8cd7b9c-nnwxf   1/1     Running   0          2m3s   10.244.0.59   minikube   <none>           <none>
+web-app-5dd8cd7b9c-zfqhb   1/1     Running   0          2m3s   10.244.0.57   minikube   <none>           <none>
+$ kubectl get endpoints web-loadbalancer -n deployments
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME               ENDPOINTS                                      AGE
+web-loadbalancer   10.244.0.57:80,10.244.0.59:80,10.244.0.60:80   119s
+$ # після появи нового Pod-у знову задаю унікальні відповіді всім трьом Pod-ам
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-dzgwd -- sh -c "echo 'Response from web-app-5dd8cd7b9c-dzgwd' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-nnwxf -- sh -c "echo 'Response from web-app-5dd8cd7b9c-nnwxf' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-zfqhb -- sh -c "echo 'Response from web-app-5dd8cd7b9c-zfqhb' > /usr/share/nginx/html/index.html"
+$ for i in $(seq 1 30); do curl -sS -m 5 "$URL"; done | sort | uniq -c
+     12 Response from web-app-5dd8cd7b9c-dzgwd
+     11 Response from web-app-5dd8cd7b9c-nnwxf
+      7 Response from web-app-5dd8cd7b9c-zfqhb
+$ kubectl scale deployment web-app -n deployments --replicas=5
+deployment.apps/web-app scaled
+$ kubectl rollout status deployment/web-app -n deployments --timeout=90s
+Waiting for deployment "web-app" rollout to finish: 3 out of 5 new replicas have been updated...
+Waiting for deployment "web-app" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "web-app" rollout to finish: 4 of 5 updated replicas are available...
+deployment "web-app" successfully rolled out
+$ kubectl get pods -n deployments -l app=web -o wide
+NAME                       READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+web-app-5dd8cd7b9c-dzgwd   1/1     Running   0          20s     10.244.0.60   minikube   <none>           <none>
+web-app-5dd8cd7b9c-nnwxf   1/1     Running   0          2m15s   10.244.0.59   minikube   <none>           <none>
+web-app-5dd8cd7b9c-tnpbd   1/1     Running   0          5s      10.244.0.62   minikube   <none>           <none>
+web-app-5dd8cd7b9c-zfqhb   1/1     Running   0          2m15s   10.244.0.57   minikube   <none>           <none>
+web-app-5dd8cd7b9c-zlpmm   1/1     Running   0          5s      10.244.0.61   minikube   <none>           <none>
+$ kubectl get endpoints web-loadbalancer -n deployments
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME               ENDPOINTS                                                  AGE
+web-loadbalancer   10.244.0.57:80,10.244.0.59:80,10.244.0.60:80 + 2 more...   2m12s
+$ # задаю унікальні відповіді всім пʼятьом Pod-ам (включно з двома новими)
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-dzgwd -- sh -c "echo 'Response from web-app-5dd8cd7b9c-dzgwd' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-nnwxf -- sh -c "echo 'Response from web-app-5dd8cd7b9c-nnwxf' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-tnpbd -- sh -c "echo 'Response from web-app-5dd8cd7b9c-tnpbd' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-zfqhb -- sh -c "echo 'Response from web-app-5dd8cd7b9c-zfqhb' > /usr/share/nginx/html/index.html"
+$ kubectl exec -n deployments web-app-5dd8cd7b9c-zlpmm -- sh -c "echo 'Response from web-app-5dd8cd7b9c-zlpmm' > /usr/share/nginx/html/index.html"
+$ for i in $(seq 1 100); do curl -sS -m 5 "$URL"; done | sort | uniq -c
+     22 Response from web-app-5dd8cd7b9c-dzgwd
+     22 Response from web-app-5dd8cd7b9c-nnwxf
+     20 Response from web-app-5dd8cd7b9c-tnpbd
+     22 Response from web-app-5dd8cd7b9c-zfqhb
+     14 Response from web-app-5dd8cd7b9c-zlpmm
+$ kubectl get deployment web-app -n deployments
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+web-app   5/5     5            5           2m31s
+$ kubectl get service web-loadbalancer -n deployments -o wide
+NAME               TYPE           CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+web-loadbalancer   LoadBalancer   10.104.103.224   <pending>     80:31602/TCP   2m27s   app=web
+service_after=1bbd2473-4792-49ef-af5e-359114d79a17|10.104.103.224|31602
+service_unchanged=yes
+$ kubectl get endpointslice -n deployments -l kubernetes.io/service-name=web-loadbalancer
+NAME                     ADDRESSTYPE   PORTS   ENDPOINTS                                         AGE
+web-loadbalancer-7zsnz   IPv4          80      10.244.0.59,10.244.0.57,10.244.0.60 + 2 more...   2m28s
+$ # повторна перевірка вмісту: MSYS_NO_PATHCONV=1, бо Git Bash перетворив /usr/share/... на C:/Program Files/Git/usr/share/...
+$ MSYS_NO_PATHCONV=1 kubectl exec -n deployments web-app-5dd8cd7b9c-dzgwd -- cat /usr/share/nginx/html/index.html
+Response from web-app-5dd8cd7b9c-dzgwd
+$ MSYS_NO_PATHCONV=1 kubectl exec -n deployments web-app-5dd8cd7b9c-nnwxf -- cat /usr/share/nginx/html/index.html
+Response from web-app-5dd8cd7b9c-nnwxf
+$ MSYS_NO_PATHCONV=1 kubectl exec -n deployments web-app-5dd8cd7b9c-tnpbd -- cat /usr/share/nginx/html/index.html
+Response from web-app-5dd8cd7b9c-tnpbd
+$ MSYS_NO_PATHCONV=1 kubectl exec -n deployments web-app-5dd8cd7b9c-zfqhb -- cat /usr/share/nginx/html/index.html
+Response from web-app-5dd8cd7b9c-zfqhb
+$ MSYS_NO_PATHCONV=1 kubectl exec -n deployments web-app-5dd8cd7b9c-zlpmm -- cat /usr/share/nginx/html/index.html
+Response from web-app-5dd8cd7b9c-zlpmm

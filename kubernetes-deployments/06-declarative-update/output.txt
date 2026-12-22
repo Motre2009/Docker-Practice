@@ -1,0 +1,74 @@
+Tue Dec 22 20:15:03 FLEST 2026
+$ sed -n "1,40p" 06-declarative-update/nginx-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+        version: v1.27
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+$ kubectl apply -f 06-declarative-update/nginx-deployment.yaml -n deployments
+deployment.apps/nginx-deployment configured
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=150s
+Waiting for deployment "nginx-deployment" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-deployment" successfully rolled out
+$ kubectl get pods -n deployments -l app=nginx -o wide --show-labels
+NAME                                READY   STATUS        RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+nginx-deployment-69858744c4-92szg   0/1     Completed     0          2m48s   10.244.0.14   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+nginx-deployment-69858744c4-nhmt9   1/1     Terminating   0          101s    10.244.0.16   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+nginx-deployment-6bff5cd597-2kjfr   1/1     Running       0          2s      10.244.0.23   minikube   <none>           <none>            app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+nginx-deployment-6bff5cd597-lb6qb   1/1     Running       0          1s      10.244.0.24   minikube   <none>           <none>            app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+nginx-deployment-6bff5cd597-ttpsk   1/1     Running       0          42s     10.244.0.19   minikube   <none>           <none>            app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+$ kubectl get pods -n deployments -l app=nginx -o jsonpath="{range .items[*]}{.metadata.name}{\" image=\"}{.spec.containers[0].image}{\" version=\"}{.metadata.labels.version}{\"\n\"}{end}"
+nginx-deployment-69858744c4-92szg image=nginx:1.26 version=
+nginx-deployment-69858744c4-nhmt9 image=nginx:1.26 version=
+nginx-deployment-6bff5cd597-2kjfr image=nginx:1.27 version=v1.27
+nginx-deployment-6bff5cd597-lb6qb image=nginx:1.27 version=v1.27
+nginx-deployment-6bff5cd597-ttpsk image=nginx:1.27 version=v1.27
+$ kubectl get pods -n deployments -l app=nginx --show-labels | awk "NR==1 || /version=v1.27/"
+NAME                                READY   STATUS    RESTARTS   AGE   LABELS
+nginx-deployment-6bff5cd597-2kjfr   1/1     Running   0          3s    app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+nginx-deployment-6bff5cd597-lb6qb   1/1     Running   0          2s    app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+nginx-deployment-6bff5cd597-ttpsk   1/1     Running   0          43s   app=nginx,pod-template-hash=6bff5cd597,version=v1.27
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="replicas={.spec.replicas} ready={.status.readyReplicas} available={.status.availableReplicas} image={.spec.template.spec.containers[0].image}"; echo
+replicas=3 ready=3 available=3 image=nginx:1.27
+$ kubectl rollout history deployment/nginx-deployment -n deployments
+deployment.apps/nginx-deployment 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+5         <none>
+
+$ kubectl get replicasets -n deployments -l app=nginx
+NAME                          DESIRED   CURRENT   READY   AGE
+nginx-deployment-5fc4675465   0         0         0       77s
+nginx-deployment-6946987795   0         0         0       4m39s
+nginx-deployment-69858744c4   0         0         0       2m49s
+nginx-deployment-6bff5cd597   3         3         3       43s

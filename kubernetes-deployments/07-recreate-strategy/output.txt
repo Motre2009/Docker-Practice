@@ -1,0 +1,65 @@
+Tue Dec 22 20:16:00 FLEST 2026
+$ kubectl apply -f 07-recreate-strategy/app-recreate.yaml -n deployments
+deployment.apps/app-recreate created
+$ kubectl rollout status deployment/app-recreate -n deployments --timeout=90s
+Waiting for deployment "app-recreate" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "app-recreate" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "app-recreate" rollout to finish: 2 of 3 updated replicas are available...
+deployment "app-recreate" successfully rolled out
+$ kubectl get deployment app-recreate -n deployments -o jsonpath="strategy={.spec.strategy.type} replicas={.spec.replicas} image={.spec.template.spec.containers[0].image}"; echo
+strategy=Recreate replicas=3 image=nginx:1.25
+$ kubectl get pods -n deployments -l app=recreate-demo -o wide
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+app-recreate-7f946d8f66-7jjbg   1/1     Running   0          3s    10.244.0.26   minikube   <none>           <none>
+app-recreate-7f946d8f66-kgsm2   1/1     Running   0          3s    10.244.0.25   minikube   <none>           <none>
+app-recreate-7f946d8f66-r985n   1/1     Running   0          3s    10.244.0.27   minikube   <none>           <none>
+$ kubectl set image deployment/app-recreate nginx=nginx:1.26 -n deployments
+deployment.apps/app-recreate image updated
+$ kubectl rollout status deployment/app-recreate -n deployments --timeout=90s
+Waiting for deployment "app-recreate" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "app-recreate" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "app-recreate" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "app-recreate" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "app-recreate" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "app-recreate" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "app-recreate" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "app-recreate" rollout to finish: 2 of 3 updated replicas are available...
+deployment "app-recreate" successfully rolled out
+$ # зміни стану з live-опитування кожні ~0.05 с (однакові знімки прибрано)
+20:16:03.628 count=3 app-recreate-7f946d8f66-7jjbg(ready=true,Running,nginx:1.25,deleting) app-recreate-7f946d8f66-kgsm2(ready=true,Running,nginx:1.25,deleting) app-recreate-7f946d8f66-r985n(ready=true,Running,nginx:1.25,deleting) 
+20:16:04.269 count=3 app-recreate-7f946d8f66-7jjbg(ready=true,Running,nginx:1.25,deleting) app-recreate-7f946d8f66-kgsm2(ready=false,Succeeded,nginx:1.25,deleting) app-recreate-7f946d8f66-r985n(ready=true,Running,nginx:1.25,deleting) 
+20:16:04.711 count=2 app-recreate-7f946d8f66-7jjbg(ready=true,Running,nginx:1.25,deleting) app-recreate-7f946d8f66-r985n(ready=true,Running,nginx:1.25,deleting) 
+20:16:05.229 count=5 app-recreate-5fbb55d599-jz26q(ready=<none>,Pending,nginx:1.26) app-recreate-5fbb55d599-l49mh(ready=<none>,Pending,nginx:1.26) app-recreate-5fbb55d599-zknnw(ready=<none>,Pending,nginx:1.26) app-recreate-7f946d8f66-7jjbg(ready=false,Succeeded,nginx:1.25,deleting) app-recreate-7f946d8f66-r985n(ready=false,Succeeded,nginx:1.25,deleting) 
+20:16:05.799 count=3 app-recreate-5fbb55d599-jz26q(ready=false,Pending,nginx:1.26) app-recreate-5fbb55d599-l49mh(ready=false,Pending,nginx:1.26) app-recreate-5fbb55d599-zknnw(ready=false,Pending,nginx:1.26) 
+20:16:06.880 count=3 app-recreate-5fbb55d599-jz26q(ready=true,Running,nginx:1.26) app-recreate-5fbb55d599-l49mh(ready=true,Running,nginx:1.26) app-recreate-5fbb55d599-zknnw(ready=false,Pending,nginx:1.26) 
+20:16:07.445 count=3 app-recreate-5fbb55d599-jz26q(ready=true,Running,nginx:1.26) app-recreate-5fbb55d599-l49mh(ready=true,Running,nginx:1.26) app-recreate-5fbb55d599-zknnw(ready=true,Running,nginx:1.26) 
+raw_pod_objects_count_zero_snapshots=0
+running_or_ready_zero_observed=yes (20:16:05.229: 2 old Pod-и Succeeded/deleting, 3 new Pod-и Pending; перший new Running/Ready о 20:16:06.880)
+$ kubectl get pods -n deployments -l app=recreate-demo -o wide --show-labels
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+app-recreate-5fbb55d599-jz26q   1/1     Running   0          4s    10.244.0.28   minikube   <none>           <none>            app=recreate-demo,pod-template-hash=5fbb55d599
+app-recreate-5fbb55d599-l49mh   1/1     Running   0          4s    10.244.0.29   minikube   <none>           <none>            app=recreate-demo,pod-template-hash=5fbb55d599
+app-recreate-5fbb55d599-zknnw   1/1     Running   0          4s    10.244.0.30   minikube   <none>           <none>            app=recreate-demo,pod-template-hash=5fbb55d599
+$ kubectl get deployment app-recreate -n deployments -o jsonpath="replicas={.spec.replicas} ready={.status.readyReplicas} available={.status.availableReplicas} image={.spec.template.spec.containers[0].image}"; echo
+replicas=3 ready=3 available=3 image=nginx:1.26
+$ kubectl get replicasets -n deployments -l app=recreate-demo
+NAME                      DESIRED   CURRENT   READY   AGE
+app-recreate-5fbb55d599   3         3         3       4s
+app-recreate-7f946d8f66   0         0         0       8s
+$ kubectl get events -n deployments --sort-by=.metadata.creationTimestamp | grep "app-recreate" | tail -n 16
+4s          Normal    SuccessfulCreate    replicaset/app-recreate-5fbb55d599       Created pod: app-recreate-5fbb55d599-l49mh
+4s          Normal    Scheduled           pod/app-recreate-5fbb55d599-jz26q        Successfully assigned deployments/app-recreate-5fbb55d599-jz26q to minikube
+4s          Normal    Killing             pod/app-recreate-7f946d8f66-7jjbg        Stopping container nginx
+4s          Normal    Scheduled           pod/app-recreate-5fbb55d599-l49mh        Successfully assigned deployments/app-recreate-5fbb55d599-l49mh to minikube
+4s          Normal    Killing             pod/app-recreate-7f946d8f66-r985n        Stopping container nginx
+4s          Normal    SuccessfulCreate    replicaset/app-recreate-5fbb55d599       Created pod: app-recreate-5fbb55d599-zknnw
+4s          Normal    ScalingReplicaSet   deployment/app-recreate                  Scaled up replica set app-recreate-5fbb55d599 from 0 to 3
+3s          Normal    Pulled              pod/app-recreate-5fbb55d599-l49mh        Container image "nginx:1.26" already present on machine and can be accessed by the pod
+3s          Normal    Pulled              pod/app-recreate-5fbb55d599-zknnw        Container image "nginx:1.26" already present on machine and can be accessed by the pod
+3s          Normal    Created             pod/app-recreate-5fbb55d599-l49mh        Container created
+3s          Normal    Created             pod/app-recreate-5fbb55d599-jz26q        Container created
+3s          Normal    Pulled              pod/app-recreate-5fbb55d599-jz26q        Container image "nginx:1.26" already present on machine and can be accessed by the pod
+2s          Normal    Started             pod/app-recreate-5fbb55d599-l49mh        Container started
+3s          Normal    Created             pod/app-recreate-5fbb55d599-zknnw        Container created
+2s          Normal    Started             pod/app-recreate-5fbb55d599-zknnw        Container started
+2s          Normal    Started             pod/app-recreate-5fbb55d599-jz26q        Container started

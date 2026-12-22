@@ -1,0 +1,65 @@
+Tue Dec 22 20:12:55 FLEST 2026
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="revision={.metadata.annotations.deployment\.kubernetes\.io/revision} revisionHistoryLimit={.spec.revisionHistoryLimit}"; echo
+revision=1 revisionHistoryLimit=10
+$ kubectl get deployment nginx-deployment -n deployments -o jsonpath="strategy={.spec.strategy.type} maxSurge={.spec.strategy.rollingUpdate.maxSurge} maxUnavailable={.spec.strategy.rollingUpdate.maxUnavailable}"; echo
+strategy=RollingUpdate maxSurge=25% maxUnavailable=25%
+$ kubectl get pods -n deployments -l app=nginx -o wide
+NAME                                READY   STATUS    RESTARTS   AGE    IP           NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6946987795-wkg6q   1/1     Running   0          109s   10.244.0.5   minikube   <none>           <none>
+nginx-deployment-6946987795-zkpqm   1/1     Running   0          109s   10.244.0.6   minikube   <none>           <none>
+$ kubectl set image deployment/nginx-deployment nginx=nginx:1.26 -n deployments
+deployment.apps/nginx-deployment image updated
+$ kubectl rollout status deployment/nginx-deployment -n deployments --timeout=90s
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-deployment" successfully rolled out
+$ # зміни стану з live-опитування кожні ~0.15 с (однакові знімки прибрано)
+20:12:56.026 nginx-deployment-6946987795-wkg6q(ready=true,Running,nginx:1.25) nginx-deployment-6946987795-zkpqm(ready=true,Running,nginx:1.25) nginx-deployment-69858744c4-92szg(ready=<none>,Pending,nginx:1.26) 
+20:12:56.554 nginx-deployment-6946987795-wkg6q(ready=true,Running,nginx:1.25) nginx-deployment-6946987795-zkpqm(ready=true,Running,nginx:1.25) nginx-deployment-69858744c4-92szg(ready=false,Pending,nginx:1.26) 
+20:14:03.237 nginx-deployment-6946987795-wkg6q(ready=true,Running,nginx:1.25,deleting) nginx-deployment-6946987795-zkpqm(ready=true,Running,nginx:1.25) nginx-deployment-69858744c4-92szg(ready=true,Running,nginx:1.26) nginx-deployment-69858744c4-nhmt9(ready=false,Pending,nginx:1.26) 
+20:14:04.675 nginx-deployment-6946987795-wkg6q(ready=false,Succeeded,nginx:1.25,deleting) nginx-deployment-6946987795-zkpqm(ready=true,Running,nginx:1.25) nginx-deployment-69858744c4-92szg(ready=true,Running,nginx:1.26) nginx-deployment-69858744c4-nhmt9(ready=false,Pending,nginx:1.26) 
+20:14:06.021 nginx-deployment-6946987795-zkpqm(ready=true,Running,nginx:1.25,deleting) nginx-deployment-69858744c4-92szg(ready=true,Running,nginx:1.26) nginx-deployment-69858744c4-nhmt9(ready=true,Running,nginx:1.26) 
+20:14:06.662 nginx-deployment-6946987795-zkpqm(ready=false,Succeeded,nginx:1.25,deleting) nginx-deployment-69858744c4-92szg(ready=true,Running,nginx:1.26) nginx-deployment-69858744c4-nhmt9(ready=true,Running,nginx:1.26) 
+20:14:07.256 nginx-deployment-69858744c4-92szg(ready=true,Running,nginx:1.26) nginx-deployment-69858744c4-nhmt9(ready=true,Running,nginx:1.26) 
+$ kubectl get pods -n deployments -l app=nginx -o wide --show-labels
+NAME                                READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES   LABELS
+nginx-deployment-69858744c4-92szg   1/1     Running   0          72s   10.244.0.14   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+nginx-deployment-69858744c4-nhmt9   1/1     Running   0          5s    10.244.0.16   minikube   <none>           <none>            app=nginx,pod-template-hash=69858744c4
+$ kubectl rollout history deployment/nginx-deployment -n deployments
+deployment.apps/nginx-deployment 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+$ kubectl rollout history deployment/nginx-deployment -n deployments --revision=2
+deployment.apps/nginx-deployment with revision #2
+Pod Template:
+  Labels:	app=nginx
+	pod-template-hash=69858744c4
+  Containers:
+   nginx:
+    Image:	nginx:1.26
+    Port:	80/TCP
+    Host Port:	0/TCP
+    Environment:	<none>
+    Mounts:	<none>
+  Volumes:	<none>
+  Node-Selectors:	<none>
+  Tolerations:	<none>
+
+$ kubectl get pods -n deployments -l app=nginx -o jsonpath="{.items[*].spec.containers[*].image}"; echo
+nginx:1.26 nginx:1.26
+$ kubectl describe deployment nginx-deployment -n deployments | grep -E "Replicas:|StrategyType:|RollingUpdateStrategy:|Image:|revision"
+Annotations:            deployment.kubernetes.io/revision: 2
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+    Image:         nginx:1.26
+$ kubectl get replicasets -n deployments -l app=nginx
+NAME                          DESIRED   CURRENT   READY   AGE
+nginx-deployment-6946987795   0         0         0       3m4s
+nginx-deployment-69858744c4   2         2         2       74s
