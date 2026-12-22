@@ -1,0 +1,73 @@
+Tue Dec 22 12:53:36 FLEST 2026
+
+$ docker run -d --name bad-pid alpine sh -c "sleep 3600"
+84c43773fde5bb44a2f5d379c70024506e30b5bf280b3865f0efb4b1a12a9772
+
+$ docker run -d --name good-pid alpine sleep 3600
+9f318e387566f2c04066e22b6d9d01193fa0508fe3447b535a71637e0358d724
+
+$ docker exec bad-pid ps aux
+PID   USER     TIME  COMMAND
+    1 root      0:00 sleep 3600
+    8 root      0:00 ps aux
+
+$ docker exec good-pid ps aux
+PID   USER     TIME  COMMAND
+    1 root      0:00 sleep 3600
+    7 root      0:00 ps aux
+
+$ TIMEFORMAT="bad-pid stop real=%3R s"; time docker stop bad-pid
+bad-pid
+bad-pid stop real=1.562 s
+
+$ docker inspect --format="bad-pid Status={{.State.Status}} ExitCode={{.State.ExitCode}}" bad-pid
+bad-pid Status=exited ExitCode=137
+
+$ TIMEFORMAT="good-pid stop real=%3R s"; time docker stop good-pid
+good-pid
+good-pid stop real=1.584 s
+
+$ docker inspect --format="good-pid Status={{.State.Status}} ExitCode={{.State.ExitCode}}" good-pid
+good-pid Status=exited ExitCode=137
+
+--- controlled example where the difference is real ---
+$ docker run -d --name pid1-wrapper alpine sh -c 'sleep 3600; echo done'
+26118ebf1dabdd2efabfef134493325b16d07228efbbafcf4cf6f9e81807ff47
+
+$ docker run -d --name pid1-graceful alpine sh -c "trap 'exit 0' TERM INT; while true; do sleep 1 & wait $!; done"
+f8a093bb6e73140e65094059b1fc3d35d23861ce5dc2495358f06d0493bcf494
+
+$ docker exec pid1-wrapper ps
+PID   USER     TIME  COMMAND
+    1 root      0:00 sh -c sleep 3600; echo done
+    7 root      0:00 sleep 3600
+    8 root      0:00 ps
+
+$ docker exec pid1-graceful ps
+PID   USER     TIME  COMMAND
+    1 root      0:00 sh -c trap 'exit 0' TERM INT; while true; do sleep 1 & wait $!; done
+    8 root      0:00 sleep 1
+    9 root      0:00 ps
+
+$ TIMEFORMAT="pid1-wrapper stop real=%3R s"; time docker stop pid1-wrapper
+pid1-wrapper
+pid1-wrapper stop real=1.564 s
+
+$ docker inspect --format="pid1-wrapper Status={{.State.Status}} ExitCode={{.State.ExitCode}}" pid1-wrapper
+pid1-wrapper Status=exited ExitCode=137
+
+$ TIMEFORMAT="pid1-graceful stop real=%3R s"; time docker stop pid1-graceful
+pid1-graceful
+pid1-graceful stop real=0.431 s
+
+$ docker inspect --format="pid1-graceful Status={{.State.Status}} ExitCode={{.State.ExitCode}}" pid1-graceful
+pid1-graceful Status=exited ExitCode=0
+
+$ docker rm bad-pid good-pid pid1-wrapper pid1-graceful
+bad-pid
+good-pid
+pid1-wrapper
+pid1-graceful
+
+$ docker ps -a --filter name=bad-pid --filter name=good-pid --filter name=pid1-wrapper --filter name=pid1-graceful
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES

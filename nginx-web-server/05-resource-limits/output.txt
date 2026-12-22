@@ -1,0 +1,101 @@
+Tue Dec 22 12:54:09 FLEST 2026
+
+$ docker run -d --name stress-test --memory="256m" --cpus="0.5" alpine sleep 3600
+d8fa6325f476dde4172fab4e28757faa722bdad867553d45365d5a5c0c1baa54
+
+$ docker inspect --format="Memory={{.HostConfig.Memory}} NanoCpus={{.HostConfig.NanoCpus}} MemorySwap={{.HostConfig.MemorySwap}} Status={{.State.Status}}" stress-test
+Memory=268435456 NanoCpus=500000000 MemorySwap=536870912 Status=running
+
+$ docker stats --no-stream stress-test
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O   PIDS
+d8fa6325f476   stress-test   0.00%     1.48MiB / 256MiB    0.58%     1.08kB / 126B   0B / 0B     1
+
+$ docker exec -d stress-test sh -c "yes > /dev/null"
+
+$ docker top stress-test -eo pid,ppid,pcpu,args
+PID                 PPID                %CPU                COMMAND
+3815                3792                0.9                 sleep 3600
+3842                3792                50.4                yes
+
+$ docker stats --no-stream stress-test
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O   PIDS
+d8fa6325f476   stress-test   49.51%    1.824MiB / 256MiB   0.71%     1.17kB / 126B   0B / 0B     2
+
+$ docker stats --no-stream stress-test
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O   PIDS
+d8fa6325f476   stress-test   51.24%    1.543MiB / 256MiB   0.60%     1.17kB / 126B   0B / 0B     2
+
+$ docker stats --no-stream stress-test
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O   PIDS
+d8fa6325f476   stress-test   51.28%    1.543MiB / 256MiB   0.60%     1.17kB / 126B   0B / 0B     2
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test cat /sys/fs/cgroup/cpu.max
+50000 100000
+
+$ docker exec stress-test sh -c "killall yes 2>/dev/null || true"
+
+$ docker top stress-test -eo pid,ppid,pcpu,args
+PID                 PPID                %CPU                COMMAND
+3815                3792                0.3                 sleep 3600
+
+$ docker stats --no-stream stress-test
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O   PIDS
+d8fa6325f476   stress-test   0.00%     1.719MiB / 256MiB   0.67%     1.17kB / 126B   0B / 0B     1
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test sh -c "cat /sys/fs/cgroup/memory.max; cat /sys/fs/cgroup/memory.swap.max; cat /sys/fs/cgroup/memory.events"
+memory.max=268435456
+memory.swap.max=268435456
+memory.events:
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test awk 'BEGIN { for (i=0; i<300; i++) a[i] = sprintf("%1048576s", "x"); print "allocated" }'
+allocated
+docker_exec_exit_code=0
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test sh -c "cat /sys/fs/cgroup/memory.peak; cat /sys/fs/cgroup/memory.events"
+memory.peak=268435456
+memory.events:
+low 0
+high 0
+max 298
+oom 0
+oom_kill 0
+oom_group_kill 0
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test awk 'BEGIN { for (i=0; i<700; i++) a[i] = sprintf("%1048576s", "x"); print "allocated" }'
+docker_exec_exit_code=137
+
+$ docker ps --filter name=stress-test
+CONTAINER ID   IMAGE     COMMAND        CREATED                  STATUS          PORTS     NAMES
+d8fa6325f476   alpine    "sleep 3600"   Less than a second ago   Up 24 seconds             stress-test
+
+$ docker inspect --format="Status={{.State.Status}} OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}" stress-test
+Status=running OOMKilled=true ExitCode=0
+
+$ MSYS_NO_PATHCONV=1 docker exec stress-test sh -c "cat /sys/fs/cgroup/memory.events; cat /sys/fs/cgroup/memory.current"
+memory.events:
+low 0
+high 0
+max 1839
+oom 1
+oom_kill 1
+oom_group_kill 0
+memory.current=3727360
+
+$ docker top stress-test -eo pid,ppid,pcpu,args
+PID                 PPID                %CPU                COMMAND
+3815                3792                0.2                 sleep 3600
+
+$ docker stop stress-test
+stress-test
+
+$ docker rm stress-test
+stress-test
+
+$ docker ps -a --filter name=stress-test
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES

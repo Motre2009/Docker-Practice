@@ -1,0 +1,14 @@
+/app/bin/Debug/net8.0/dotnet-args
+/app/bin/Debug/net8.0/dotnet-args.deps.json
+/app/bin/Debug/net8.0/dotnet-args.runtimeconfig.json
+/app/bin/Debug/net8.0/dotnet-args.dll
+/app/bin/Debug/net8.0/dotnet-args.pdb
+/app/obj/Debug/net8.0/dotnet-args.GeneratedMSBuildEditorConfig.editorconfig
+/app/obj/Debug/net8.0/dotnet-args.AssemblyInfoInputs.cache
+/app/obj/Debug/net8.0/dotnet-args.AssemblyInfo.cs
+/app/obj/Debug/net8.0/dotnet-args.csproj.CoreCompileInputs.cache
+/app/obj/Debug/net8.0/dotnet-args.dll
+/app/obj/Debug/net8.0/refint/dotnet-args.dll
+/app/obj/Debug/net8.0/dotnet-args.pdb
+/app/obj/Debug/net8.0/dotnet-args.genruntimeconfig.cache
+/app/obj/Debug/net8.0/ref/dotnet-args.dll
