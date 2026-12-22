@@ -1,0 +1,22 @@
+Tue Dec 22 12:53:29 FLEST 2026
+$ docker run -d --name cow-test ubuntu:22.04 sleep infinity
+c2bebe717de45746467caf0d0cb45c65ac32d357f94f34f238df0ad87298edc0
+$ MSYS_NO_PATHCONV=1 docker exec cow-test bash -c "echo \"Original\" > /test.txt && cat /test.txt"
+Original
+$ docker ps -a -s | grep cow-test
+c2bebe717de4   ubuntu:22.04    "sleep infinity"     Less than a second ago   Up 1 second                         cow-test           8.19kB (virtual 87.9MB)
+$ docker stop cow-test
+cow-test
+$ docker start cow-test
+cow-test
+$ MSYS_NO_PATHCONV=1 docker exec cow-test bash -c "echo \"Modified content that is much longer than original\" >> /test.txt && cat /test.txt"
+Original
+Modified content that is much longer than original
+$ docker ps -a -s | grep cow-test
+c2bebe717de4   ubuntu:22.04    "sleep infinity"     Less than a second ago   Up 1 second                         cow-test           8.19kB (virtual 87.9MB)
+$ docker stop cow-test
+cow-test
+$ docker ps -a -s | grep cow-test
+c2bebe717de4   ubuntu:22.04    "sleep infinity"       Less than a second ago   Exited (137) Less than a second ago             cow-test           8.19kB (virtual 87.9MB)
+$ docker rm cow-test
+cow-test

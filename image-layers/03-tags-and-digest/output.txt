@@ -1,0 +1,22 @@
+Tue Dec 22 12:53:57 FLEST 2026
+$ docker pull nginx:latest
+latest: Pulling from library/nginx
+Digest: sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+Status: Image is up to date for nginx:latest
+docker.io/library/nginx:latest
+$ docker images --digests nginx
+REPOSITORY   TAG       DIGEST                                                                    IMAGE ID       CREATED       SIZE
+nginx        latest    sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7   d7651a0bea49   3 days ago    244MB
+nginx        alpine    sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8   25a0ee122bb0   12 days ago   103MB
+$ docker pull nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+docker.io/library/nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7: Pulling from library/nginx
+Digest: sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+Status: Image is up to date for nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+docker.io/library/nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7
+$ docker tag nginx:latest my-nginx:v1.0
+$ docker images | grep nginx
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+my-nginx:v1.0                                                                   d7651a0bea49        244MB         66.9MB        
+nginx:alpine                                                                    25a0ee122bb0        103MB         29.7MB        
+nginx:latest                                                                    d7651a0bea49        244MB         66.9MB        
+nginx@sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7   d7651a0bea49        244MB         66.9MB        
