@@ -1,0 +1,8 @@
+.env
+.DS_Store
+__MACOSX/
+.idea/
+backend/src/bin/
+backend/src/obj/
+frontend/node_modules/
+frontend/dist/

@@ -1,0 +1,105 @@
+Tue Dec 22 20:26:05 FLEST 2026
+=== Production ===
+$ docker compose -f docker-compose.yml ps -a
+NAME                                        IMAGE                                     COMMAND                  SERVICE      CREATED          STATUS                      PORTS
+hw6-03-fullstack-taskmanager-api-1          hw6-03-fullstack-taskmanager-api          "dotnet TaskApi.dll"     api          21 seconds ago   Up 28 seconds (healthy)     0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+hw6-03-fullstack-taskmanager-db-1           postgres:16-alpine                        "docker-entrypoint.s…"   db           22 seconds ago   Up 44 seconds (healthy)     5432/tcp
+hw6-03-fullstack-taskmanager-frontend-1     hw6-03-fullstack-taskmanager-frontend     "/docker-entrypoint.…"   frontend     21 seconds ago   Up 22 seconds (healthy)     0.0.0.0:3000->80/tcp, [::]:3000->80/tcp
+hw6-03-fullstack-taskmanager-migrations-1   hw6-03-fullstack-taskmanager-migrations   "dotnet ef database …"   migrations   21 seconds ago   Exited (0) 28 seconds ago   
+$ curl -s http://localhost:5000/health
+{"status":"healthy","timestamp":"2026-12-22T18:26:29.9321458Z"}
+$ curl -s http://localhost:5000/api/tasks
+[]
+$ curl -s -X POST http://localhost:5000/api/tasks -H "Content-Type: application/json" -d '{"title":"Test task","description":"Test description","isCompleted":false}'
+{"id":1,"title":"Test task","description":"Test description","isCompleted":false,"createdAt":"2026-12-22T18:26:30.9357745Z"}
+$ curl -s http://localhost:5000/api/tasks
+[{"id":1,"title":"Test task","description":"Test description","isCompleted":false,"createdAt":"2026-12-22T18:26:30.935774Z"}]
+$ curl -s -o /dev/null -w "HTTP %{http_code}\n" http://localhost:3000/
+HTTP 200
+$ curl -s http://localhost:3000/ | grep -E "title|assets/index"
+    <title>Task Manager</title>
+    <script type="module" crossorigin src="/assets/index-8uzZlEEK.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-ChtDE7F8.css">
+$ curl -s http://localhost:3000/assets/index-8uzZlEEK.js | grep -o 'http://localhost:5000/api' | head -1
+http://localhost:5000/api
+$ docker compose -f docker-compose.yml logs migrations | grep -E "Applying migration|INSERT INTO|No migrations|Done"
+migrations-1  |       Applying migration '20260507000000_InitialCreate'.
+migrations-1  | Applying migration '20260507000000_InitialCreate'.
+migrations-1  |       INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+migrations-1  | Done.
+$ docker compose -f docker-compose.yml exec -T db psql -U postgres -d taskdb -c 'SELECT "MigrationId", "ProductVersion" FROM "__EFMigrationsHistory";'
+         MigrationId          | ProductVersion 
+------------------------------+----------------
+ 20260507000000_InitialCreate | 8.0.4
+(1 row)
+
+$ docker compose -f docker-compose.yml down -v
+ Container hw6-03-fullstack-taskmanager-frontend-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Removing 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Removed 
+ Container hw6-03-fullstack-taskmanager-api-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-api-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-api-1 Removing 
+ Container hw6-03-fullstack-taskmanager-api-1 Removed 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Removing 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Removed 
+ Container hw6-03-fullstack-taskmanager-db-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-db-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-db-1 Removing 
+ Container hw6-03-fullstack-taskmanager-db-1 Removed 
+ Volume hw6-03-fullstack-taskmanager_pgdata Removing 
+ Network hw6-03-fullstack-taskmanager_default Removing 
+ Volume hw6-03-fullstack-taskmanager_pgdata Removed 
+ Network hw6-03-fullstack-taskmanager_default Removed 
+=== Development ===
+$ docker compose -f docker-compose.yml -f docker-compose.override.yml ps -a
+NAME                                        IMAGE                                     COMMAND                  SERVICE      CREATED          STATUS                        PORTS
+hw6-03-fullstack-taskmanager-api-1          hw6-03-fullstack-taskmanager-api          "dotnet watch run --…"   api          41 seconds ago   Up 45 seconds (healthy)       0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+hw6-03-fullstack-taskmanager-db-1           postgres:16-alpine                        "docker-entrypoint.s…"   db           41 seconds ago   Up About a minute (healthy)   5432/tcp
+hw6-03-fullstack-taskmanager-frontend-1     hw6-03-fullstack-taskmanager-frontend     "docker-entrypoint.s…"   frontend     41 seconds ago   Up 31 seconds (healthy)       0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+hw6-03-fullstack-taskmanager-migrations-1   hw6-03-fullstack-taskmanager-migrations   "dotnet ef database …"   migrations   41 seconds ago   Exited (0) 45 seconds ago     
+$ curl -s http://localhost:3000/src/services/taskService.js | head -1
+import.meta.env = {"BASE_URL": "/", "DEV": true, "MODE": "development", "PROD": false, "SSR": false, "VITE_API_URL": "http://localhost:5000/api"};import axios from "/node_modules/.vite/deps/axios.js?v=ac335b3b";
+
+$ # temporary change in backend/src/Program.cs: "healthy" -> "dev-hot-reload-ok"
+$ curl -s http://localhost:5000/health
+{"status":"dev-hot-reload-ok","timestamp":"2026-12-22T18:27:58.0893273Z"}
+$ docker compose -f docker-compose.yml -f docker-compose.override.yml logs --tail=50 api | grep -E "dotnet watch|Hot reload|File changed" | tail -5
+api-1  | dotnet watch ⌚ File changed: ./Program.cs.
+api-1  | dotnet watch 🔥 Hot reload of changes succeeded.
+$ # temporary change in frontend/src/App.jsx: heading -> "Task Manager HOT RELOAD"
+$ curl -s http://localhost:3000/src/App.jsx | grep "HOT RELOAD"
+    /* @__PURE__ */ jsxDEV("h1", { children: "Task Manager HOT RELOAD" }, void 0, false, {
+$ docker compose -f docker-compose.yml -f docker-compose.override.yml logs --tail=20 frontend | grep -E "hmr|page reload" | tail -5
+frontend-1  | 6:28:03 PM [vite] hmr update /src/App.jsx
+$ # restore backend/src/Program.cs and frontend/src/App.jsx
+$ curl -s http://localhost:5000/health
+{"status":"healthy","timestamp":"2026-12-22T18:28:23.2053935Z"}
+$ curl -s http://localhost:3000/src/App.jsx | grep -o "Task Manager[^\"]*" | head -1
+Task Manager
+$ docker compose -f docker-compose.yml -f docker-compose.override.yml down -v
+ Container hw6-03-fullstack-taskmanager-frontend-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Removing 
+ Container hw6-03-fullstack-taskmanager-frontend-1 Removed 
+ Container hw6-03-fullstack-taskmanager-api-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-api-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-api-1 Removing 
+ Container hw6-03-fullstack-taskmanager-api-1 Removed 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Removing 
+ Container hw6-03-fullstack-taskmanager-migrations-1 Removed 
+ Container hw6-03-fullstack-taskmanager-db-1 Stopping 
+ Container hw6-03-fullstack-taskmanager-db-1 Stopped 
+ Container hw6-03-fullstack-taskmanager-db-1 Removing 
+ Container hw6-03-fullstack-taskmanager-db-1 Removed 
+ Volume hw6-03-fullstack-taskmanager_pgdata Removing 
+ Volume hw6-03-fullstack-taskmanager_frontend_node_modules Removing 
+ Network hw6-03-fullstack-taskmanager_default Removing 
+ Volume hw6-03-fullstack-taskmanager_pgdata Removed 
+ Volume hw6-03-fullstack-taskmanager_frontend_node_modules Removed 
+ Network hw6-03-fullstack-taskmanager_default Removed 

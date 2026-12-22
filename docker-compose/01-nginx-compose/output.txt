@@ -1,0 +1,32 @@
+Tue Dec 22 20:12:06 FLEST 2026
+$ docker compose up -d
+ Network hw6-01-nginx-compose_default Creating 
+ Network hw6-01-nginx-compose_default Created 
+ Container hw6-01-nginx-compose-web-1 Creating 
+ Container hw6-01-nginx-compose-web-1 Created 
+ Container hw6-01-nginx-compose-web-1 Starting 
+ Container hw6-01-nginx-compose-web-1 Started 
+$ sleep 2 && curl -s http://localhost:8080
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Compose</title>
+</head>
+<body>
+  <h1>Привіт з Nginx у Docker Compose!</h1>
+  <p>Завдання 1 виконано.</p>
+</body>
+</html>
+
+$ docker compose ps
+NAME                         IMAGE          COMMAND                  SERVICE   CREATED                  STATUS         PORTS
+hw6-01-nginx-compose-web-1   nginx:alpine   "/docker-entrypoint.…"   web       Less than a second ago   Up 2 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+$ docker compose down -v
+ Container hw6-01-nginx-compose-web-1 Stopping 
+ Container hw6-01-nginx-compose-web-1 Stopped 
+ Container hw6-01-nginx-compose-web-1 Removing 
+ Container hw6-01-nginx-compose-web-1 Removed 
+ Network hw6-01-nginx-compose_default Removing 
+ Network hw6-01-nginx-compose_default Removed 

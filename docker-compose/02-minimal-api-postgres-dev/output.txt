@@ -1,0 +1,43 @@
+Tue Dec 22 20:15:21 FLEST 2026
+$ docker compose ps
+NAME                                    IMAGE                                 COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+hw6-02-minimal-api-postgres-dev-api-1   hw6-02-minimal-api-postgres-dev-api   "dotnet watch run --…"   api       28 seconds ago   Up 42 seconds (healthy)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+hw6-02-minimal-api-postgres-dev-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        28 seconds ago   Up 51 seconds (healthy)   5432/tcp
+$ curl -s http://localhost:5000/api/products
+[]
+$ curl -s -X POST http://localhost:5000/api/products -H "Content-Type: application/json" -d '{"name":"Laptop","price":1500.50}'
+{"id":1,"name":"Laptop","price":1500.50}
+$ curl -s -X PUT http://localhost:5000/api/products/1 -H "Content-Type: application/json" -d '{"name":"Gaming Laptop","price":1800}'
+{"id":1,"name":"Gaming Laptop","price":1800}
+$ curl -s http://localhost:5000/api/products
+[{"id":1,"name":"Gaming Laptop","price":1800}]
+$ curl -s -o /dev/null -w "%{http_code}\n" -X DELETE http://localhost:5000/api/products/1
+204
+$ curl -s http://localhost:5000/api/products
+[]
+$ # temporary change in src/Program.cs: "healthy" -> "hot-reload-ok"
+$ curl -s http://localhost:5000/health
+{"status":"hot-reload-ok"}
+$ docker compose logs --tail=40 api | grep -E "dotnet watch|Hot reload|File changed" | tail -5
+api-1  | dotnet watch ⌚ File changed: ./Program.cs.
+api-1  | dotnet watch 🔥 Hot reload of changes succeeded.
+$ # restore src/Program.cs
+$ curl -s http://localhost:5000/health
+{"status":"healthy"}
+$ docker compose ps
+NAME                                    IMAGE                                 COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+hw6-02-minimal-api-postgres-dev-api-1   hw6-02-minimal-api-postgres-dev-api   "dotnet watch run --…"   api       About a minute ago   Up About a minute (healthy)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+hw6-02-minimal-api-postgres-dev-db-1    postgres:16-alpine                    "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)   5432/tcp
+$ docker compose down -v
+ Container hw6-02-minimal-api-postgres-dev-api-1 Stopping 
+ Container hw6-02-minimal-api-postgres-dev-api-1 Stopped 
+ Container hw6-02-minimal-api-postgres-dev-api-1 Removing 
+ Container hw6-02-minimal-api-postgres-dev-api-1 Removed 
+ Container hw6-02-minimal-api-postgres-dev-db-1 Stopping 
+ Container hw6-02-minimal-api-postgres-dev-db-1 Stopped 
+ Container hw6-02-minimal-api-postgres-dev-db-1 Removing 
+ Container hw6-02-minimal-api-postgres-dev-db-1 Removed 
+ Volume hw6-02-minimal-api-postgres-dev_pgdata Removing 
+ Network hw6-02-minimal-api-postgres-dev_default Removing 
+ Volume hw6-02-minimal-api-postgres-dev_pgdata Removed 
+ Network hw6-02-minimal-api-postgres-dev_default Removed 
